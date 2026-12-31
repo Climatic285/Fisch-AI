@@ -1,6 +1,8 @@
 ﻿param([string]$PythonExe='')
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
+$env:PYTHONUTF8='1'
+$env:PYTHONIOENCODING='utf-8'
 function Invoke-FischBuild([string]$Program,[string[]]$Params) {
     & $Program @Params
     if ($LASTEXITCODE -ne 0) { throw "Sikertelen lépés – $Program" }
