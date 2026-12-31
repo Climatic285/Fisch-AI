@@ -1,0 +1,23 @@
+# Fisch AI 1.2.0 Beta • Gyors útmutató
+
+Ez fejlesztői forráscsomag. A Windows-telepítő elkészítését a BUILD.md írja le. Az 1.1-es példányt ne futtasd párhuzamosan. A mentések első megnyitása előtt zárt alkalmazás mellett másold külön helyre a teljes %LOCALAPPDATA%\FischAI mappát. A régi verzió nem feltétlenül érti az új NPZ-formátumot.
+
+## Első próba
+
+1. A Beállításokban hagyd kikapcsolva az automatikus horgászatot és a billentyűvezérlést. Válaszd ki az ablakot. A felismerő a kliens közepén lévő 16:9-es területet látja, ezért más képaránynál levághatja a széleket.
+2. Az adatkezelési oldalon válaszd a Kalibráció gombot. Az öt másodperces visszaszámlálás alatt válts a játékra. Horgássz kézzel. A próba kijelzi a felismerést, nem állítja át a játékot. A REEL melletti kérdőjel mérhetetlen haladást jelent.
+3. F9 után nézd meg a Naplót. Fókuszvesztés, képkiesés vagy túl hosszú lenyomás esetén ellenőrizd a célablakot, csak utána indítsd újra. Az app elrejthető, a játék vezérléséhez a Robloxnak előtérben kell maradnia. Az X viselkedése beállítható. A Kilépés bezárja a programot.
+4. F6 indítja a kézi játék megfigyelését. F8 a beállított horgászati módot indítja, F7 az előnézetben jóváhagyott tervet. A STOP és F9 megszakítja a visszaszámlálást is. Az ablakváltás megszakíthatja a folyamatot. A próbát és a megfigyelést ne keverd össze az engedélyezett aktív vezérléssel.
+5. A kék keretes SHAKE használatához a játékban kapcsold be a UI Navigation Toggle beállítást. A program nem módosítja a Roblox beállításait. A közvetlen REEL is támogatott.
+
+## Tanulás és javítás
+
+Válaszd ki a bot nevét az adatgyűjtés előtt. A modell és a minták profilonként külön élnek. Az eredménynapló, a konfiguráció és a kutatási előzmények közösek. A mintagyűjtés, háttértanítás és rásegítés külön kapcsolható. A kézi tanítás visszaolvasott mintákkal is kérhető. A puszta szimuláció nem elég a rásegítéshez.
+
+A fogáslistában jelölj ki egy lezárt eseményt. F10 veszteséget, F11 sikert rögzít a fókuszban lévő listán. A visszavonás az eredeti eredményt állítja vissza. A javítás után taníts újra. Azonosító nélküli régi mintákat nem kapcsolunk utólag fogásokhoz. A profilmentés csak a modellre és a mintákra vonatkozik. Teljes visszaállításhoz bezárt programnál az együtt mentett fájlokat használd.
+
+## Utasítások és adatvédelem
+
+Próbáld ki az „Ugorj kétszer” vagy „Balra 1,5 mp” szöveget. A lépések, a cél és a jogosultságok ellenőrzése után külön hagyd jóvá a tervet. A taktikakereső internetet használ. Ellenőrizd a kimenő kérdést, ne adj meg személyes adatot. A hivatkozások helyességét nyisd meg és ellenőrizd külön. Az Ollama opcionális helyi szolgáltatás. A találatok nem indítanak műveletet. Megszakításkor egy már elküldött kérés még futhat a hálózati időkorlátig.
+
+A megosztható diagnosztika csak verziót és számlálókat tartalmaz. A normál session.log ezzel szemben ablakadatokat is tartalmazhat. A videós CSV-t a BUILD.md szerint készítheted el. A képi felismerés tévedhet, különösen takarás, más képarány vagy megváltozott játékfelület esetén.

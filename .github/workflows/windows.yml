@@ -1,0 +1,37 @@
+name: Fisch AI Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Inno Setup és Windows-telepítő
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE) { throw 'Inno Setup telepítési hiba' }
+          }
+          if (Test-Path $compiler) { $env:PATH = "$(Split-Path $compiler);$env:PATH" }
+          Get-Command ISCC.exe
+          ./build.ps1 -PythonExe (Get-Command python.exe).Source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FischAI-Setup-Windows-x64
+          path: dist/FischAI_Setup_v*.exe
+          if-no-files-found: error
+          retention-days: 7

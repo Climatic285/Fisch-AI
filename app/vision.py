@@ -1,0 +1,483 @@
+"""Computer vision at reference resolution 640x360; no game memory access."""
+from dataclasses import dataclass
+from pathlib import Path
+import numpy as np
+try:
+    import cv2
+except ImportError:
+    cv2 = None
+
+BASE = Path(__file__).resolve().parent
+@dataclass
+class Reel:
+    left: int
+    right: int
+    fish: int | None
+    y: int
+    progress: float
+    confidence: float
+    progress_valid: bool = True  # False when only the active track/marker is visible
+    @property
+    def center(self): return (self.left + self.right) / 2
+
+@dataclass
+class Detection:
+    kind: str = 'WAIT'
+    shake: tuple[int,int] | None = None
+    reel: Reel | None = None
+    confidence: float = 0.0
+    selected: bool = False  # confirmed cyan SHAKE outline in this frame
+    selection_confidence: float = 0.0
+    result: str = ""  # fresh result evidence is associated by Controller
+    result_confidence: float = 0.0
+    result_sampled: bool = True
+    reel_visible: bool = False  # independent hint/track evidence, even without progress
+    idle_visible: bool = False  # hotbar visible; corroborates a genuinely ended reel
+
+
+def runs(mask, gap=0):
+    p = np.flatnonzero(mask)
+    if not len(p): return []
+    chunks = np.split(p, np.where(np.diff(p)>gap+1)[0]+1)
+    return [(int(a[0]), int(a[-1])+1, len(a)) for a in chunks]
+
+
+def normalize(rgb):
+    if rgb.shape[:2] == (360,640): return rgb
+    if cv2 is not None:
+        return cv2.resize(rgb,(640,360),interpolation=cv2.INTER_AREA if rgb.shape[1]>=640 else cv2.INTER_LINEAR)
+    from PIL import Image
+    return np.asarray(Image.fromarray(rgb).resize((640,360)))
+
+
+def grayscale(rgb):
+    if cv2 is not None: return cv2.cvtColor(rgb,cv2.COLOR_RGB2GRAY).astype(np.float32)
+    return rgb.astype(np.float32) @ np.array([.299,.587,.114],np.float32)
+
+
+def template_scores(gray, weights):
+    if cv2 is not None:
+        return cv2.matchTemplate(gray, weights, cv2.TM_CCOEFF_NORMED)
+    # Offline fallback, used to validate in an environment without OpenCV.
+    from scipy.signal import fftconvolve
+    h,w=weights.shape
+    ones=np.ones((h,w),np.float32)
+    sums=fftconvolve(gray,ones,mode='valid')
+    sq=fftconvolve(gray**2,ones,mode='valid')
+    numerator=fftconvolve(gray,weights[::-1,::-1],mode='valid')
+    return numerator/np.sqrt(np.maximum(sq-sums**2/(h*w),1))
+
+
+class Vision:
+    def __init__(self, yolo_path=None, threshold=.45):
+        self.weights=np.load(BASE/'shake_model.npz')['weight'].astype(np.float32)
+        self.threshold=threshold
+        self.yolo=None
+        if yolo_path:
+            from ultralytics import YOLO
+            self.yolo=YOLO(yolo_path)
+        self.prev_reel=None;self.reel_misses=0
+        self.shake_filters=[]
+        proto_path=BASE/'shake_prototypes.npz'
+        self.prototypes=np.load(proto_path)['prototypes'] if proto_path.exists() else None
+        def resize_filter(p,size):
+            if cv2 is not None:out=cv2.resize(p,size,interpolation=cv2.INTER_LINEAR)
+            else:
+                from PIL import Image
+                out=np.asarray(Image.fromarray(p).resize(size),dtype=np.float32).copy()
+            out=out.astype(np.float32);out-=out.mean();out/=max(float(np.linalg.norm(out)),1e-6);return out
+        for scale in (1.,.80,1.20,1.45):
+            h,w=self.weights.shape;size=(max(8,round(w*scale)),max(5,round(h*scale)))
+            weight=self.weights if scale==1. else resize_filter(self.weights,size)
+            protos=None if self.prototypes is None else np.stack([resize_filter(p,size).ravel() for p in self.prototypes])
+            self.shake_filters.append((scale,weight,protos))
+        self._init_result_model()
+        self._init_reel_hint()
+
+    def _init_result_model(self):
+        self.result_filters=[]
+        path=BASE/'result_model.npz'
+        if not path.exists():return
+        with np.load(path) as data:
+            sources=[*data['success'],data['loss_prefix'],data['loss_suffix']]
+        def resize(p,scale):
+            if scale==1:return p.astype(np.float32)
+            h,w=p.shape;shape=(max(5,round(w*scale)),max(4,round(h*scale)))
+            if cv2 is not None:a=cv2.resize(p,shape,interpolation=cv2.INTER_LINEAR)
+            else:
+                from PIL import Image
+                a=np.asarray(Image.fromarray(p).resize(shape),dtype=np.float32).copy()
+            a-=a.mean();a/=max(float(np.linalg.norm(a)),1e-6);return a
+        for scale in (1.,.85,1.15,1.30):
+            filters=[resize(p,scale) for p in sources]
+            self.result_filters.append((scale,filters[:3],filters[3],filters[4]))
+
+    def _init_reel_hint(self):
+        self.hint_filters=[]
+        path=BASE/'reel_hint_model.npz'
+        if not path.exists():return
+        with np.load(path) as data:
+            for p in data['hint']:
+                for scale in (1.,.85,1.15):
+                    if scale==1:a=p.astype(np.float32)
+                    else:
+                        h,w=p.shape;shape=(round(w*scale),round(h*scale))
+                        if cv2 is not None:a=cv2.resize(p,shape,interpolation=cv2.INTER_LINEAR)
+                        else:
+                            from PIL import Image
+                            a=np.asarray(Image.fromarray(p).resize(shape),dtype=np.float32).copy()
+                    a-=a.mean();a/=max(float(np.linalg.norm(a)),1e-6);self.hint_filters.append(a)
+
+    def reel_hint(self,rgb):
+        if not self.hint_filters:return False
+        # The player's fixed "Click & Hold Anywhere!" instructional text,
+        # independent of the progress stripe and moving fish.
+        g=self._result_highpass(grayscale(rgb[238:344,272:369]))[1:-1,1:-1]
+        for p in self.hint_filters:
+            m=template_scores(g,p)
+            if float(m.max())>=.70:return True
+        return False
+
+    @staticmethod
+    def idle_hotbar(rgb):
+        # Nine inventory slots have evenly spaced, sustained vertical outlines.
+        # This is corroborating UI evidence, never evidence of a caught fish.
+        g=grayscale(rgb[315:360,185:456])
+        for y in range(0,37,3):
+            edges=np.percentile(np.abs(np.diff(g[y:y+9],axis=1)),40,axis=0)
+            for width in (20.,21.,22.,23.,24.,25.,26.,27.):
+                for center in (318.,320.,322.):
+                    xs=np.rint(center-185+(np.arange(10)-4.5)*width).astype(int)
+                    if xs[0]<2 or xs[-1]>=len(edges)-2:continue
+                    vals=np.max(edges[xs[:,None]+np.arange(-2,3)[None,:]],axis=1)
+                    if (vals>=15).sum()>=8 and vals[0]>=12 and vals[-1]>=12:return True
+        return False
+
+    @staticmethod
+    def _result_highpass(gray):
+        if cv2 is not None:return gray-cv2.blur(gray,(3,3),borderType=cv2.BORDER_REPLICATE)
+        a=np.pad(gray,1,mode='edge');h,w=gray.shape
+        return gray-sum(a[dy:dy+h,dx:dx+w] for dy in range(3) for dx in range(3))/9.
+
+    def find_result(self,rgb):
+        if not self.result_filters:return '',0.
+        # Search only the player's result notification band, not other
+        # players' nametags, chat, inventory, or the top HUD.
+        gray=grayscale(rgb[234:321,119:531]);g=self._result_highpass(gray)[1:-1,1:-1]
+        best=('',0.)
+        for scale,success,prefix,suffix in self.result_filters:
+            for p in success:
+                scores=template_scores(g,p);scores[:,max(1,330-120):]=0
+                conf=float(scores.max())
+                if conf>=.74 and conf>best[1]:best=('success',conf)
+            # Loss: two different phrases on the same row, with the streak
+            # number allowed to vary between them. Prefix alone is insufficient.
+            m=template_scores(g,prefix);yy,xx=np.unravel_index(m.argmax(),m.shape);a=float(m[yy,xx])
+            if a>=.70 and 65<=xx<=175:
+                n=template_scores(g,suffix);y0=max(0,yy-3);y1=min(n.shape[0],yy+4)
+                x0=max(0,xx+prefix.shape[1]-2);x1=min(n.shape[1],xx+prefix.shape[1]+round(39*scale))
+                if y1>y0 and x1>x0:
+                    b=float(n[y0:y1,x0:x1].max());certainty=min(a,b)
+                    if b>=.70 and certainty>best[1]:best=('loss',certainty)
+            if best[1]>=.86:return best[0],min(1.,best[1])
+        return best[0],min(1.,best[1])
+
+    @staticmethod
+    def _prototype_score(gray,x,y,h,w,protos):
+        if protos is None:return 0.
+        from numpy.lib.stride_tricks import sliding_window_view
+        y0=y-h//2-2;x0=x-w//2-2
+        if y0<0 or x0<0 or y0+h+4>360 or x0+w+4>640:return 0.
+        local=gray[y0:y0+h+4,x0:x0+w+4]
+        windows=sliding_window_view(local,(h,w)).reshape(25,-1).copy();windows-=windows.mean(1,keepdims=True)
+        windows/=np.maximum(np.linalg.norm(windows,axis=1,keepdims=True),1e-6)
+        return float(np.max(windows@protos.T))
+
+    @staticmethod
+    def _ring_evidence(gray,x,y,radius):
+        # Verify the surrounding circular UI, particularly on a brighter scene.
+        angles=np.arange(24)*np.pi/12
+        def samples(r):
+            xs=np.clip(np.rint(x+np.cos(angles)*r).astype(int),0,639);ys=np.clip(np.rint(y+np.sin(angles)*r).astype(int),0,359)
+            return gray[ys,xs]
+        inner=samples(radius*.76);rim=samples(radius);outer=samples(radius*1.14)
+        gradients=np.maximum(np.abs(rim-inner),np.abs(rim-outer));return float(np.median(gradients)),float(np.median(outer-inner))
+
+    def find_selected_shake(self,rgb):
+        """Independently locate the blue circular UI-navigation focus and verify SHAKE text.
+        The center must be dark, the outline near-circular, and the learned text recognizable.
+        This works even if the global SHAKE detector missed the current target.
+        """
+        a=rgb.astype(np.int16);r,g,b=a[:,:,0],a[:,:,1],a[:,:,2]
+        mask=(r<170)&(g>125)&(b>170)&(b-r>48)&(g-r>28)&(b-g>-20)&(b-g<115)
+        # Close small breaks caused by antialiasing and compression.
+        if cv2 is not None:
+            joined=cv2.morphologyEx(mask.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3),np.uint8))
+            n,_,stats,_=cv2.connectedComponentsWithStats(joined,connectivity=8)
+            boxes=[tuple(map(int,st[:4])) for st in stats[1:]]
+        else:
+            from scipy.ndimage import binary_closing,label,find_objects
+            labs,n=label(binary_closing(mask,structure=np.ones((3,3))),np.ones((3,3)))
+            boxes=[(x.start,y.start,x.stop-x.start,y.stop-y.start) for y,x in find_objects(labs)]
+        candidates=[];gray=grayscale(rgb)
+        for x,y,w,h in boxes:
+            if not (19<=w<=78 and 19<=h<=78 and .70<=w/h<=1.43):continue
+            cx=x+(w-1)/2;cy=y+(h-1)/2
+            if not (15<cx<625 and 18<cy<326):continue
+            rx=(w-1)/2;ry=(h-1)/2
+            angles=np.arange(32)*2*np.pi/32
+            annular=[]
+            for rad in (.75,.82,.89,.96,1.03,1.10):
+                xs=np.rint(cx+np.cos(angles)*rx*rad).astype(int).clip(0,639)
+                ys=np.rint(cy+np.sin(angles)*ry*rad).astype(int).clip(0,359)
+                annular.append(mask[ys,xs])
+            coverage=float(np.any(annular,axis=0).mean())
+            if coverage<.78:continue
+            xx=np.arange(max(0,x),min(640,x+w));yy=np.arange(max(0,y),min(360,y+h))
+            rr=((xx[None,:]-cx)/rx)**2+((yy[:,None]-cy)/ry)**2
+            patch=gray[yy[:,None],xx[None,:]];inner=rr<.65**2
+            if not inner.any() or float(np.median(patch[inner]))>145 or mask[yy[:,None],xx[None,:]][inner].mean()>.18:continue
+            # Verify lettering at the center, not just blue color. Check all text scales
+            # because UI size and screenshot aspect may vary.
+            ix,iy=round(cx),round(cy);raw=0.
+            for scale,weights,protos in self.shake_filters:
+                th,tw=weights.shape
+                if tw>w*.9 or th>h*.55:continue
+                raw=max(raw,self._prototype_score(gray,ix,iy,th,tw,protos))
+            if raw<.69:continue
+            # A bright local text stroke inside the darker disc is a final guard.
+            if float(np.percentile(patch[inner],95))-float(np.median(patch[inner]))<19:continue
+            quality=.6*coverage+.4*raw
+            if quality<.78:continue
+            candidates.append((quality,(ix,iy)))
+        if not candidates:return None,0.
+        quality,pos=max(candidates)
+        return pos,quality
+
+    def find_shake(self,rgb,multiscale=True):
+        gray=grayscale(rgb);best=None
+        # First use the well-calibrated resolution; fallback scales accommodate UI scaling.
+        for scale,weights,protos in self.shake_filters if multiscale else self.shake_filters[:1]:
+            scores=template_scores(gray,weights);h,w=weights.shape
+            scores[:max(0,18-h//2),:]=0;scores[max(0,306-h//2):,:]=0
+            scores[:,:max(0,18-w//2)]=0;scores[:,max(0,622-w//2):]=0
+            for _ in range(5):
+                yy,xx=np.unravel_index(scores.argmax(),scores.shape);confidence=float(scores[yy,xx]);x=xx+w//2;y=yy+h//2
+                # Weak learned scores require additional circle evidence.
+                if confidence<max(.39,self.threshold-.04):break
+                radius=max(13,round(18*scale));patch=gray[max(0,y-radius):min(360,y+radius+1),max(0,x-radius):min(640,x+radius+1)]
+                text=gray[max(0,y-max(3,h//2)):min(360,y+max(3,h//2)+1),max(0,x-w//2):min(640,x+w//2+1)]
+                if patch.size and text.size:
+                    median=float(np.median(patch));contrast=float(np.percentile(text,90))-median;ring,disk=self._ring_evidence(gray,x,y,radius)
+                    old_text=gray[max(0,y-5):min(360,y+5),max(0,x-14):min(640,x+14)]
+                    baseline=scale==1 and confidence>=self.threshold and old_text.size and float(np.percentile(old_text,90))-median>27 and median<145
+                    raw=self._prototype_score(gray,x,y,h,w,protos)
+                    if scale!=1. and self.shake_filters[0][2] is not None:
+                        bh,bw=self.shake_filters[0][1].shape
+                        raw=max(raw,self._prototype_score(gray,x,y,bh,bw,self.shake_filters[0][2]))
+                    # Text prototype matching is an independent guard: background labels,
+                    # chat, quest text and hotbar patterns must not trigger expanded search.
+                    extra=confidence>=max(.39,self.threshold-.04) and raw>=.73 and contrast>20 and median<190 and (raw>=.82 or ring>=5 or disk>=12)
+                    if baseline or extra:
+                        effective=confidence-(0.025 if scale!=1 else 0)
+                        if best is None or effective>best[0]:best=(effective,(int(x),int(y)),confidence)
+                        break
+                scores[max(0,yy-15):yy+16,max(0,xx-25):xx+26]=0
+            if scale==1. and best is not None and best[2]>=self.threshold:return best[1],best[2]
+        if best is not None:return best[1],best[2]
+        return None,0.
+
+    def find_reel(self,rgb,allow_brown=True,colored_grace=2,hint=False):
+        a=rgb.astype(np.int16); gray=grayscale(rgb)
+        bright=(a.min(2)>185)&((a.max(2)-a.min(2))<35)
+        # Full-track geometry from the supplied video. Search around nominal Y.
+        x0,x1=190,451
+        candidates=[]
+        for y in range(280,311):
+            col=bright[y-3:y+4,x0:x1].mean(0)>.69
+            for l,r,n in runs(col,gap=12):
+                width=r-l
+                if not (30<=width<=215 and n/width>.68): continue
+                left,right=l+x0,r+x0
+                # White control rectangle has almost horizontal top and bottom.
+                top=bright[y-9:y-6,left:right].mean(); bottom=bright[y+6:y+10,left:right].mean()
+                center=bright[y-3:y+4,left:right].mean()
+                if center < .65 or min(top,bottom)>.55: continue
+                # Thin progress bar anchored near screen center, about 19px below.
+                prog=0.; progress_y=None
+                for py in range(y+16,y+25):
+                    for p0,p1,pn in runs(bright[py-1:py+2,248:392].mean(0)>.66,gap=1):
+                        if p0<=5 and p1>=4 and p1-p0<=144:
+                            # Require a narrow bright horizontal stripe, not another large white shape.
+                            above=bright[max(0,py-5):py-3,248+p0:248+p1].mean()
+                            below=bright[py+3:py+5,248+p0:248+p1].mean()
+                            if max(above,below)<.55 and (p1-p0)/140>prog:
+                                prog=min(1.,(p1-p0)/140); progress_y=py
+                if progress_y is None: continue
+                # Prefer center of the original control bar (roughly y=295).
+                score=center+.20*(1-min(1,abs((progress_y-y)-19)/8))+.05*(1-min(1,abs(y-295)/15))
+                candidates.append((score,left,right,y,prog))
+        if not candidates:
+            # When the marker leaves the control bar, it changes from white to
+            # olive/brown and then dark red. Only track these colors in a known reel.
+            prev=self.prev_reel
+            if prev is None or not allow_brown or (self.reel_misses>=colored_grace and not hint):return None
+            colored=self._track_colored_reel(a,gray,bright,prev,allow_no_progress=hint)
+            if colored:return colored
+            if hint:return self._track_white_without_progress(a,gray,bright,prev)
+            return None
+        _,left,right,y,prog=max(candidates)
+        # Fish marker is a thin dark line extending through the white area.
+        row=gray[y-4:y+5].mean(0)
+        search=[]
+        for x in range(left+4,right-4):
+            v=gray[y-6:y+7,x]
+            side=(row[x-4:x-2].mean()+row[x+2:x+4].mean())/2
+            contrast=side-float(v.mean())
+            if contrast>24 and np.std(v)<36:
+                search.append((contrast,x))
+        fish=max(search)[1] if search else None
+        return Reel(left,right,fish,y,prog,.90 if fish is not None else .62)
+
+    def _track_white_without_progress(self,a,gray,bright,prev):
+        # The instructional prompt confirms REEL independently. Recover the
+        # moving white rectangle and marker even when the progress stripe
+        # is momentarily occluded, without inventing a progress reading.
+        opts=[];x0,x1=190,451;old_width=prev.right-prev.left
+        for y in range(max(278,prev.y-10),min(327,prev.y+11)):
+            col=bright[y-3:y+4,x0:x1].mean(0)>.69
+            for l,r,n in runs(col,gap=12):
+                w=r-l
+                if not (.78*old_width<=w<=1.22*old_width and n/w>=.70):continue
+                l+=x0;r+=x0
+                rect=bright[y-3:y+4,l:r]
+                if rect.mean()<.68:continue
+                outside=np.concatenate((gray[y-3:y+4,x0:max(x0,l-3)].ravel(),gray[y-3:y+4,min(x1,r+3):x1].ravel()))
+                if outside.size<50 or np.median(outside)>108:continue
+                top=bright[y-9:y-6,l:r].mean();bottom=bright[y+6:y+10,l:r].mean()
+                if min(top,bottom)>.55:continue
+                score=float(rect.mean())-.4*abs(w-old_width)/old_width-.012*abs(y-prev.y)
+                opts.append((score,l,r,y))
+        if not opts:return None
+        _,left,right,y=max(opts);row=gray[y-4:y+5].mean(0);search=[]
+        for x in range(left+4,right-4):
+            v=gray[y-6:y+7,x];side=(row[x-4:x-2].mean()+row[x+2:x+4].mean())/2
+            contrast=side-float(v.mean())
+            if contrast>24 and np.std(v)<36:search.append((contrast,x))
+        fish=max(search)[1] if search else None
+        return Reel(left,right,fish,y,prev.progress,.78 if fish is not None else .52,False)
+
+    def _track_colored_reel(self,a,gray,bright,prev,allow_no_progress=False):
+        red,green,blue=a[:,:,0],a[:,:,1],a[:,:,2]
+        # Include the observed olive (79,69,55) and dark red (79,32,37).
+        # Color alone is never enough to establish a new reel.
+        warm=(red>=45)&(red<=165)&(red-green>=3)&(red-blue>=12)&(green-blue>=-22)
+        x0,x1=196,445;old_width=prev.right-prev.left
+        options=[]
+        for y in range(max(278,prev.y-6),min(321,prev.y+7)):
+            col=warm[y-3:y+4,x0:x1].mean(0)>.69
+            for l,r,n in runs(col,gap=18):
+                width=r-l
+                if not (.78*old_width<=width<=1.17*old_width and n/width>.70):continue
+                left,right=l+x0,r+x0
+                rect=a[y-3:y+4,left:right]
+                med=np.median(rect,axis=(0,1))
+                if not (45<=med[0]<=165 and med[0]-med[1]>=3 and med[0]-med[2]>=12):continue
+                # A broad, nearly flat warm rectangle bordered by a dark track.
+                uniform=float((np.max(np.abs(rect-med),axis=2)<19).mean())
+                outside=np.concatenate((gray[y-3:y+4,x0:max(x0,left-3)].ravel(),
+                                        gray[y-3:y+4,min(x1,right+3):x1].ravel()))
+                if outside.size<50 or np.median(outside)>77 or uniform<.58:continue
+                # Verify a thin white progress stripe at the correct vertical offset.
+                progs=[]
+                for py in range(y+16,min(356,y+25)):
+                    for pl,pr,pn in runs(bright[py-1:py+2,248:392].mean(0)>.62,gap=1):
+                        if pl<=5 and pr-pl>=2:
+                            above=bright[max(0,py-5):py-3,248+pl:248+pr].mean()
+                            below=bright[py+3:py+5,248+pl:248+pr].mean()
+                            if max(above,below)<.55:progs.append((1-abs(py-y-19)/10,min(1.,(pr-pl)/140)))
+                if not progs and not allow_no_progress:continue
+                offset_score,prog=max(progs) if progs else (0.,prev.progress)
+                valid=bool(progs)
+                score=uniform+.24*n/width+.2*offset_score-.45*abs(width-old_width)/old_width-.015*abs(y-prev.y)
+                options.append((score,left,right,y,prog,valid))
+        if not options:return None
+        _,left,right,y,prog,valid=max(options)
+        # The marker is a narrow, vertically consistent bluish/gray stripe:
+        # dark on white and lighter than the surrounding dark track.
+        row=gray[y-3:y+4].mean(0)
+        markers=[]
+        for x in range(x0+4,x1-4):
+            if left-2<=x<=right+2:continue
+            v=gray[y-4:y+5,x]
+            side=(row[x-4:x-2].mean()+row[x+2:x+4].mean())/2
+            contrast=float(v.mean())-side
+            color=a[y-4:y+5,x].mean(0)
+            if contrast>=13 and np.std(v)<28 and color[2]-color[0]>=3:
+                distance=abs(x-(prev.fish if prev.fish is not None else x))
+                markers.append((contrast+.18*(color[2]-color[0])-.06*distance,x))
+        fish=max(markers)[1] if markers else None
+        return Reel(left,right,fish,y,prog,.78 if fish is not None else .52,valid)
+
+    def _yolo_shake(self,rgb):
+        if self.yolo is not None:
+            result=self.yolo.predict(rgb[:,:,::-1].copy(),imgsz=640,conf=.70,verbose=False)[0]
+            for box in result.boxes:
+                name=str(result.names[int(box.cls.item())]).lower()
+                if name=='shake':
+                    x0,y0,x1,y1=map(float,box.xyxy[0].tolist());x=int((x0+x1)/2);y=int((y0+y1)/2)
+                    if 15<x<625 and 18<y<326:return Detection('SHAKE',shake=(x,y),confidence=float(box.conf.item()))
+        return None
+
+    def detect(self,rgb,reel_active=None,scan_result=True,stamp=None):
+        rgb=normalize(rgb)
+        early=stamp is not None and reel_active is False and self.prev_reel is not None and 0<=stamp-getattr(self,'white_stamp',-100)<=.45
+        if early:reel_active=True
+        hint=self.reel_hint(rgb) if reel_active is True else False
+        d=self._detect_state(rgb,reel_active,hint)
+        d.reel_visible=d.kind=='REEL' or hint
+        if stamp is not None and not early and reel_active is False and d.reel and d.reel.confidence>=.8:self.white_stamp=stamp
+        if not d.reel_visible and d.kind=='WAIT':d.idle_visible=self.idle_hotbar(rgb)
+        d.result_sampled=scan_result
+        if scan_result:d.result,d.result_confidence=self.find_result(rgb)
+        return d
+
+    def _detect_state(self,rgb,reel_active=None,hint=False):
+        # Explicit live state: during casting/bite, SHAKE gets priority. The brown
+        # fallback is reserved exclusively for a current, already confirmed reel.
+        # None keeps the offline replay state inferred from recent frames.
+        waiting=reel_active is False
+        if waiting:
+            self.prev_reel=None;self.reel_misses=0
+            selected,quality=self.find_selected_shake(rgb)
+            if selected:return Detection('SHAKE',shake=selected,confidence=quality,selected=True,selection_confidence=quality)
+            pos,conf=self.find_shake(rgb)
+            # A bright arrow on the control bar sometimes looks like SHAKE
+            # lettering. If the apparent text lies on the actual bar, prefer
+            # strong simultaneous reel geometry (but genuine blue selection
+            # and normal SHAKE elsewhere still keep their priority).
+            near_track=pos is not None and 185<=pos[0]<=455 and 270<=pos[1]<=321
+            if pos and conf>=self.threshold and not near_track:
+                return Detection('SHAKE',shake=pos,confidence=conf)
+            reel=self.find_reel(rgb,allow_brown=False)
+            overlap=bool(pos and reel and reel.fish is not None and reel.confidence>=.80 and
+                         185<=pos[0]<=455 and abs(pos[1]-reel.y)<=13)
+            if pos and not overlap and (conf>=self.threshold or reel is None or reel.confidence<.8):
+                return Detection('SHAKE',shake=pos,confidence=conf)
+        else:reel=self.find_reel(rgb,allow_brown=True,colored_grace=120 if reel_active is True else 2,hint=hint)
+        if reel:
+            self.prev_reel=reel;self.reel_misses=0
+            return Detection('REEL',reel=reel,confidence=reel.confidence)
+        recent_reel=self.prev_reel
+        self.reel_misses+=1
+        if self.reel_misses>=(120 if reel_active is True else 2) and not hint:self.prev_reel=None
+        if not waiting:
+            selected,quality=self.find_selected_shake(rgb)
+            if selected:return Detection('SHAKE',shake=selected,confidence=quality,selected=True,selection_confidence=quality)
+            pos,conf=self.find_shake(rgb)
+            if pos:
+                if reel_active is True and recent_reel and 185<=pos[0]<=455 and abs(pos[1]-recent_reel.y)<=13:
+                    return Detection()
+                return Detection('SHAKE',shake=pos,confidence=conf)
+        if waiting and pos:return Detection('SHAKE',shake=pos,confidence=conf)
+        return self._yolo_shake(rgb) or Detection()
