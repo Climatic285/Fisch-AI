@@ -21,4 +21,5 @@ Invoke-FischBuild $py ($opts+@('app/main.py'))
 $check=Start-Process -FilePath "$PWD\dist\FischAI.exe" -ArgumentList '--self-test' -PassThru
 if (-not $check.WaitForExit(60000)) {$check.Kill();throw 'Az indítási próba lejárt.'}
 if ($check.ExitCode -ne 0) {throw 'Hibás CPU-csomag.'}
+Invoke-FischBuild $py @('-m','PyInstaller','--noconfirm','--onefile','--console','--name','FischCommunity','--paths','app','--exclude-module','neural','--exclude-module','numpy','community_server.py')
 Invoke-FischBuild ISCC.exe @("/DAppVersion=$ver",'offline.iss')

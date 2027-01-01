@@ -1,5 +1,5 @@
 """Fisch AI Beta — Windows local desktop helper and offline video diagnostics.
-Optional loopback Ollama only; no process injection or Roblox memory modification.
+Optional network services; no process injection or Roblox memory modification.
 """
 import uuid,threading
 from safety import View
@@ -59,6 +59,9 @@ class Controller:
             row=self.neural_trace.terminal(outcome,t)
             if row is not None:self.coach.add(row,self.uid)
             self.coach.outcome(outcome,self.observe_only,self.neural_assisted)
+            link=getattr(self.coach,'community',None)
+            if link and link.generation==getattr(self,'share_generation',None):
+                link.submit(self.coach,self.uid,outcome,self.observe_only)
         self._reset_neural()
     def _reset_nav(self):
         self.nav_known_active=False;self.nav_attempts=0;self.nav_last_toggle=-1e9
@@ -205,6 +208,8 @@ class Controller:
         self.phase='COOLDOWN';self.since=t
         self.on_status(f'Következő ciklus előtti várakozás: {self.cooldown_duration:.1f} mp.')
     def _start_reel(self,r,t):
+        link=getattr(self.coach,'community',None)
+        self.share_generation=link.generation if link and link.send else None
         self.uid=uuid.uuid4().hex;self.last_change=t;self._reset_neural();self._leave_nav(t);self.reel_committed=False;self.last_reel_presence=t;self.idle_since=None;self.idle_frames=0;self.result_floor=self.result_serial;self.phase='REEL'; self.since=t; self.last_center=None; self.last_fish=None; self.progress=0.; self.velocity=0.;self.last_t=t;self.reel_candidate=None;self.reel_progress_first=None;self.reel_progress_min=1.
         width=r.right-r.left;context=context_for(self.mode,width)
         if self.coach:context=self.coach.profile+' / '+context
@@ -305,6 +310,10 @@ class Controller:
             if self.neural_trace is not None:
                 x=self.neural_trace.preview(r,t)
                 action,influenced=self.coach.suggest(x,error,r.right-r.left,baseline)
+                link=getattr(self.coach,'community',None)
+                if link and influenced:
+                    action=link.filter(x,action,baseline)
+                    influenced=action!=baseline
                 self.neural_assisted=self.neural_assisted or influenced
                 self._neural_observe(r,t,action)
             self.down_at=(self.down_at if self.down_at is not None else t) if action else None

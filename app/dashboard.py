@@ -110,7 +110,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
             x=(px+phase*speed)%1*w;y=py*h+5*math.sin(phase*1.6+px*10);hero.create_oval(x-r,y-r,x+r,y+r,fill='#285d70' if r<4 else '#3f8d93',outline='',tags='animated')
         hero.create_rectangle(0,0,min(w*.53,430),h,fill='#102135',outline='',stipple='gray50',tags='animated')
         hero.create_text(24,28,text='Fisch AI',font=('Segoe UI',25,'bold'),fill=TEXT,anchor='nw',tags='animated');hero.create_text(26,76,text='Adaptív vezérlés és neurális tanulás',font=('Segoe UI',11),fill=SUB,anchor='nw',tags='animated')
-        hero.create_text(w-22,27,text='BEMUTATÓ' if demo else 'HELYI ÜZEMMÓD',fill=TEAL,font=('Segoe UI',9,'bold'),anchor='ne',tags='animated')
+        hero.create_text(w-22,27,text='BEMUTATÓ' if demo else ('KÖZÖSSÉGI MÓD' if link.config else 'HELYI ÜZEMMÓD'),fill=TEAL,font=('Segoe UI',9,'bold'),anchor='ne',tags='animated')
         root.after(42,animate)
     body=frame(content,BG);body.pack(fill='both',expand=True)
     for name in ('dashboard','prompt','learning','neural','research','data','settings','logs'):pages[name]=frame(body,BG)
@@ -220,6 +220,42 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         h.reports.clear();refresh_history();current_report=None;source_list.delete(0,'end');select_source()
         summary_view.configure(state='normal');summary_view.delete('1.0','end');summary_view.configure(state='disabled');research_history.set('')
     button(search_card,'Keresés megszakítása',cancel_search).pack(anchor='w',padx=14)
+    from community import Link,RODS
+    link=Link()
+    panel=card(pages['data'],'Közösségi tanulás · választható')
+    panel.pack(fill='x',pady=8)
+    address=tk.StringVar(value='http://127.0.0.1:8765')
+    secret=tk.StringVar()
+    rod=tk.StringVar()
+    share=tk.BooleanVar(value=False)
+    receive=tk.BooleanVar(value=False)
+    net_state=tk.StringVar(value=link.status)
+    label(panel,'Csak megbízható szervert használj. A szerver látja az IP-címedet és a kulcsodhoz rendelt azonosítót. Megosztáskor az új, igazolt fogások eredményét, a bot típusát, a módot és összesített mozgásmintákat küldünk. Korábbi fogásokat nem töltünk fel.',9,SUB,wraplength=560,justify='left').pack(anchor='w',padx=16)
+    for title,var in [('Szerver',address),('Hozzáférési kulcs',secret),('Horgászbot a közös modellhez',rod)]:
+        label(panel,title,9,SUB).pack(anchor='w',padx=16)
+        field=ttk.Combobox(panel,textvariable=var,values=RODS,state='readonly') if var is rod else tk.Entry(panel,textvariable=var,show='*' if var is secret else '',bg=PANEL2,fg=TEXT,insertbackground=TEAL)
+        field.pack(fill='x',padx=16,pady=3)
+    check(panel,'Megosztom az új fogások összesített adatait',share).pack(anchor='w',padx=14)
+    check(panel,'Használom a közös modellt és az automatikus frissítést',receive).pack(anchor='w',padx=14)
+    def disconnect(*_):
+        link.off()
+        net_state.set('Kikapcsolva · csatlakozáshoz alkalmazd a beállításokat.')
+    for item in (address,secret,rod,share,receive):item.trace_add('write',disconnect)
+    rod_profile.trace_add('write',disconnect)
+    def connect():
+        if demo or activity!='IDLE' or gate.pending:
+            net_state.set('Csak szünetben, a bemutatón kívül érhető el.');return
+        try:link.configure(address.get(),secret.get(),rod.get(),coach.profile,share.get(),receive.get())
+        except ValueError:link.status='Ellenőrizd a HTTPS-címet, a kulcsot és a bot típusát.'
+        net_state.set(link.status)
+    def forget():
+        share.set(False);receive.set(False);secret.set('');disconnect()
+    def rollback():
+        link.rollback();net_state.set(link.status)
+    buttons=frame(panel);buttons.pack(fill='x',padx=16,pady=5)
+    for name,cmd in [('Alkalmazás',connect),('Kapcsolat bontása',forget),('Előző közös modell',rollback)]:
+        button(buttons,name,cmd).pack(side='left')
+    label(panel,'',10,TEAL,textvariable=net_state,wraplength=550).pack(anchor='w',padx=16,pady=8)
     data=card(pages['data'],'Helyi mentések');data.pack(fill='both',expand=True)
     data_status=tk.StringVar(value='A botprofil numerikus mintákat és modellsúlyokat tartalmaz.')
     label(data,'',10,SUB,textvariable=data_status,wraplength=600).pack(anchor='w',padx=14)
@@ -702,6 +738,9 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
                 coach.error='A háttérmentés meghiúsult.';coach.writing=None;log(coach.error)
             if coach.poll():log('Neurális tanulás: '+coach.status+' · '+coach.last_device)
             coach.collect=collect.get()
+            coach.community=link
+            link.poll(coach.profile)
+            if link.config and net_state.get()!=link.status:net_state.set(link.status)
             if background.get() and (activity=='OBSERVE' or (activity in ('FISH','PROMPT') and learning_enabled.get())):
                 coach.request_training(now_ai)
             if now_ai-last_ai_refresh>.6:
@@ -748,6 +787,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     button(data,'Kalibráció – vezérlésmentes próba',calibrate).pack(anchor='w',padx=14)
     def close():
         nonlocal closing
+        link.off()
         closing=True;watch.done.set();camera.done.set();stop('Alkalmazás bezárása.');tray.close();
         if not demo:
             try:write_json(prefs,dict(animation=animation.get(),hide=hide_after_start.get(),x=hide_on_close.get()))

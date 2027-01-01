@@ -1,3 +1,5 @@
+> **1.3.0 Beta** · [Közösségi tanulás és helyi szerver](KOZOSSEG.md) · [Windows build](https://github.com/Climatic285/Fisch-AI/actions/workflows/windows.yml) · A lenti letöltés és SHA-256 az 1.2.0 kiadáshoz tartozik.
+
 <p align="center"><a href="#magyar"><strong>Magyar</strong></a> &nbsp;·&nbsp; <a href="#english"><strong>English</strong></a> &nbsp;·&nbsp; <a href="#русский"><strong>Русский</strong></a></p>
 
 <p align="center"><img src="docs/fisch.svg" width="72" alt="Fisch AI"></p>

@@ -17,10 +17,13 @@ CloseApplications=no
 Name: "hu"; MessagesFile: "compiler:Languages\Hungarian.isl"
 [Files]
 Source: "dist\FischAI.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "dist\FischCommunity.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "KOZOSSEG.md"; DestDir: "{app}"
 Source: "UTMUTATO.md"; DestDir: "{app}"
 Source: "shortcut.ps1"; DestDir: "{app}"
 [Icons]
 Name: "{userdesktop}\Fisch AI Start"; Filename: "{app}\FischAI.exe"; WorkingDir: "{app}"
+Name: "{userprograms}\Fisch AI helyi szerver"; Filename: "{app}\FischCommunity.exe"; WorkingDir: "{app}"
 [Code]
 var HadOld: Boolean; Target, Saved: String;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
