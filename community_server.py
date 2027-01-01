@@ -4,16 +4,18 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 sys.path.insert(0,str(Path(__file__).resolve().parent/'app'))
 from community import RODS,SIZE,strict
+from rod_catalog import load,choices,refresh
 import re
 
 class Store:
-    def __init__(self,path):
+    def __init__(self,path,rods=RODS):
+        self.rods=frozenset(rods)
         self.lock=threading.Lock()
         self.db=sqlite3.connect(path,check_same_thread=False)
         self.db.execute('CREATE TABLE IF NOT EXISTS catches(id TEXT PRIMARY KEY,slot TEXT,rod TEXT,win INTEGER,votes TEXT,ts INTEGER)')
         self.db.execute('CREATE INDEX IF NOT EXISTS recent ON catches(ts)')
     def process(self,slot,d):
-        if type(d)!=dict or d.get('rod') not in RODS:raise ValueError()
+        if type(d)!=dict or d.get('rod') not in self.rods:raise ValueError()
         rod=d['rod']
         upload=set(d)!={'rod'}
         if upload:
@@ -101,11 +103,15 @@ def main():
     group.add_argument('--add',metavar='ALNEV')
     group.add_argument('--revoke',metavar='ALNEV')
     group.add_argument('--list',action='store_true')
+    group.add_argument('--refresh-rods',action='store_true',help='A wiki botlistájának frissítése; leállított kiszolgálón futtasd.')
     parser.add_argument('--purge',action='store_true',help='Visszavonáskor a résztvevő mintáit is eltávolítja.')
     args=parser.parse_args()
     if args.purge and not args.revoke:parser.error('--purge csak --revoke mellett használható')
     folder=args.data_dir
     folder.mkdir(mode=0o700,parents=True,exist_ok=True)
+    cache=folder/'rod_catalog.json'
+    if args.refresh_rods:
+        data=refresh(cache);print(f"{len(data['rods'])} bot · {data['updated']}");return
     file=folder/'keys.json'
     if not file.exists():
         with file.open('x') as f:json.dump({'local':secrets.token_urlsafe(32)},f)
@@ -117,7 +123,7 @@ def main():
     if args.list:
         print('\n'.join(sorted(read_keys(file))));return
     server=ThreadingHTTPServer(('127.0.0.1',8765),Handler)
-    server.store=Store(folder/'data.sqlite3');server.keys=read_keys(file)
+    server.store=Store(folder/'data.sqlite3',choices(load(cache)));server.keys=read_keys(file)
     print('http://127.0.0.1:8765  Kulcsfájl:',file,flush=True)
     server.serve_forever()
 

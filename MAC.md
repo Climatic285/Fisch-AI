@@ -1,4 +1,4 @@
-# Fisch AI Mac • 1.3.1 Beta
+# Fisch AI Mac • 1.4.0 Beta
 
 Az Apple menü „A Mac névjegye” ablakában ellenőrizd a chipet. Apple M sorozathoz az arm64, Intel processzorhoz az x86_64 (x64) lemezkép tartozik.
 

@@ -1,0 +1,2243 @@
+{
+  "version": 1,
+  "updated": "2027-01-01",
+  "rods": [
+    {
+      "name": "Abyssal Specter Rod",
+      "path": "/wiki/abyssal-specter-rod/",
+      "stats": {
+        "lure": 60.0,
+        "luck": 90.0,
+        "control": 0.3,
+        "resilience": 70.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Acidgrinder",
+      "path": "/wiki/acidgrinder/",
+      "stats": {
+        "lure": 83.0,
+        "luck": 185.0,
+        "control": -0.02,
+        "resilience": 30.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Adventurer's Rod",
+      "path": "/wiki/adventurers-rod/",
+      "stats": {
+        "lure": 60.0,
+        "luck": 50.0,
+        "control": 0.0,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Anchor n' Chain",
+      "path": "/wiki/anchor-n-chain/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Antler Rod",
+      "path": "/wiki/antler-rod/",
+      "stats": {
+        "lure": 25.0,
+        "luck": 45.0,
+        "control": 0.02,
+        "resilience": -4.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Arctic Rod",
+      "path": "/wiki/arctic-rod/",
+      "stats": {
+        "lure": 25.0,
+        "luck": 45.0,
+        "control": 0.06,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Astraeus Serenade",
+      "path": "/wiki/astraeus-serenade/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 300.0,
+        "control": 0.3,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Astral Rod",
+      "path": "/wiki/astral-rod/",
+      "stats": {
+        "lure": 10.0,
+        "luck": 30.0,
+        "control": 0.05,
+        "resilience": 5.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Astralhook Rod",
+      "path": "/wiki/astralhook-rod/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 200.0,
+        "control": 0.2,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Auric Rod",
+      "path": "/wiki/auric-rod/",
+      "stats": {
+        "lure": 45.0,
+        "luck": 45.0,
+        "control": 0.05,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Aurora Rod",
+      "path": "/wiki/aurora-rod/",
+      "stats": {
+        "lure": 45.0,
+        "luck": 60.0,
+        "control": 0.06,
+        "resilience": 16.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Avalanche Rod",
+      "path": "/wiki/avalanche-rod/",
+      "stats": {
+        "lure": 40.0,
+        "luck": 68.0,
+        "control": 0.15,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Axe of Rhoads",
+      "path": "/wiki/axe-of-rhoads/",
+      "stats": {
+        "lure": 70.0,
+        "luck": 145.0,
+        "control": 0.25,
+        "resilience": 65.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Azure Of Lagoon",
+      "path": "/wiki/azure-of-lagoon/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Bat Whisperer Rod",
+      "path": "/wiki/bat-whisperer-rod/",
+      "stats": {
+        "lure": 86.0,
+        "luck": 96.0,
+        "control": 0.15,
+        "resilience": 30.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Beach Ball Rod",
+      "path": "/wiki/beach-ball-rod/",
+      "stats": {
+        "lure": 75.0,
+        "luck": 110.0,
+        "control": 0.05,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Bellona's Waraxe",
+      "path": "/wiki/bellonas-waraxe/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Black Fairy Rod",
+      "path": "/wiki/black-fairy-rod/",
+      "stats": {
+        "lure": 188.0,
+        "luck": 288.0,
+        "control": 0.08,
+        "resilience": 28.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Blade Of Glorp",
+      "path": "/wiki/blade-of-glorp/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Blazebringer Rod",
+      "path": "/wiki/blazebringer-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Boglin Branch",
+      "path": "/wiki/boglin-branch/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 180.0,
+        "control": 0.05,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Bone Blade",
+      "path": "/wiki/bone-blade/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 0.0,
+        "control": -0.2,
+        "resilience": 100.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Boreal Rod",
+      "path": "/wiki/boreal-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Brick Built Rod",
+      "path": "/wiki/brick-built-rod/",
+      "stats": {
+        "lure": 15.0,
+        "luck": 80.0,
+        "control": 0.1,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Brick Rod",
+      "path": "/wiki/brick-rod/",
+      "stats": {
+        "lure": 0.0,
+        "luck": 75.0,
+        "control": 0.35,
+        "resilience": 35.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Bunnybloom Caster",
+      "path": "/wiki/bunnybloom-caster/",
+      "stats": {
+        "lure": 90.0,
+        "luck": 150.0,
+        "control": -0.1,
+        "resilience": 30.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Candy Cane Rod",
+      "path": "/wiki/candy-cane-rod/",
+      "stats": {
+        "lure": 10.0,
+        "luck": 25.0,
+        "control": 0.01,
+        "resilience": -2.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Carbon Rod",
+      "path": "/wiki/carbon-rod/",
+      "stats": {
+        "lure": 15.0,
+        "luck": 25.0,
+        "control": 0.05,
+        "resilience": 10.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Carrot Rod",
+      "path": "/wiki/carrot-rod/",
+      "stats": {
+        "lure": 85.0,
+        "luck": 125.0,
+        "control": 0.15,
+        "resilience": 25.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Castbound",
+      "path": "/wiki/castbound/",
+      "stats": {
+        "luck": 390.0,
+        "control": 0.14,
+        "resilience": 32.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Celestial Rod",
+      "path": "/wiki/celestial-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 60.0,
+        "control": 0.21,
+        "resilience": 25.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Cerebra",
+      "path": "/wiki/cerebra/",
+      "stats": {
+        "lure": 200.0,
+        "luck": 95.0,
+        "control": 0.2,
+        "resilience": 50.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Cerulean Fang Rod",
+      "path": "/wiki/cerulean-fang-rod/",
+      "stats": {
+        "lure": 75.0,
+        "luck": 190.0,
+        "control": 0.25,
+        "resilience": 35.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Challenger's Rod",
+      "path": "/wiki/challengers-rod/",
+      "stats": {
+        "lure": 95.0,
+        "luck": 110.0,
+        "control": 0.2,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Champions Rod",
+      "path": "/wiki/champions-rod/",
+      "stats": {
+        "lure": 45.0,
+        "luck": 65.0,
+        "control": 0.25,
+        "resilience": 20.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Christmas Tree Rod",
+      "path": "/wiki/christmas-tree-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 75.0,
+        "control": 0.1,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Chrysalis",
+      "path": "/wiki/chrysalis/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 150.0,
+        "control": 0.0,
+        "resilience": 100.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Cinder Block Rod",
+      "path": "/wiki/cinder-block-rod/",
+      "stats": {
+        "lure": -50.0,
+        "luck": 1000.0,
+        "control": 0.7,
+        "resilience": 1000.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Cinderstring",
+      "path": "/wiki/cinderstring/",
+      "stats": {
+        "lure": 95.0,
+        "luck": 175.0,
+        "control": 0.0,
+        "resilience": 70.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Clickbait Caster",
+      "path": "/wiki/clickbait-caster/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 225.0,
+        "control": 0.25,
+        "resilience": 30.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Clover Rod",
+      "path": "/wiki/clover-rod/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 300.0,
+        "control": -0.14,
+        "resilience": 3.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Coral Rod",
+      "path": "/wiki/coral-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Cornucopia Rod",
+      "path": "/wiki/cornucopia-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Creamsicle Rod",
+      "path": "/wiki/creamsicle-rod/",
+      "stats": {
+        "lure": 75.0,
+        "luck": 120.0,
+        "control": 0.05,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Cryolash",
+      "path": "/wiki/cryolash/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Crystalized Rod",
+      "path": "/wiki/crystalized-rod/",
+      "stats": {
+        "lure": 35.0,
+        "luck": 45.0,
+        "control": 0.15,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Cupid's Bow",
+      "path": "/wiki/cupids-bow/",
+      "stats": {
+        "lure": 120.0,
+        "luck": 125.0,
+        "control": -0.02,
+        "resilience": -5.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Cupid's Embrace",
+      "path": "/wiki/cupids-embrace/",
+      "stats": {
+        "lure": 70.0,
+        "luck": 214.0,
+        "control": 0.1,
+        "resilience": 14.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Dave Rod",
+      "path": "/wiki/dave-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Daybreaker Rod",
+      "path": "/wiki/daybreaker-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Dead Man's Rod",
+      "path": "/wiki/dead-mans-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Decayed Rod",
+      "path": "/wiki/decayed-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Depthseeker Rod",
+      "path": "/wiki/depthseeker-rod/",
+      "stats": {
+        "lure": 55.0,
+        "luck": 70.0,
+        "control": 0.17,
+        "resilience": 25.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Destiny Rod",
+      "path": "/wiki/destiny-rod/",
+      "stats": {
+        "lure": 45.0,
+        "luck": 250.0,
+        "control": 0.2,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Doomsekkar Rod",
+      "path": "/wiki/doomsekkar-rod/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 275.0,
+        "control": 0.1,
+        "resilience": -666.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Dreambreaker",
+      "path": "/wiki/dreambreaker/",
+      "stats": {
+        "lure": 120.0,
+        "luck": 215.0,
+        "control": 0.23,
+        "resilience": 66.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Dusekkar Rod",
+      "path": "/wiki/dusekkar-rod/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 166.0,
+        "control": 0.05,
+        "resilience": 80.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Duskwire",
+      "path": "/wiki/duskwire/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 175.0,
+        "control": -0.2,
+        "resilience": 175.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Dutchman's Rod",
+      "path": "/wiki/dutchmans-rod/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 180.0,
+        "control": 0.1,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Eardrum Rod",
+      "path": "/wiki/eardrum/",
+      "stats": {
+        "lure": 90.0,
+        "luck": 125.0,
+        "control": 0.3,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Egg Rod",
+      "path": "/wiki/egg-rod/",
+      "stats": {
+        "lure": 75.0,
+        "luck": 75.0,
+        "control": 0.15,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Eidolon Rod",
+      "path": "/wiki/eidolon-rod/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 50.0,
+        "control": 0.25,
+        "resilience": 0.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Elder Mossripper",
+      "path": "/wiki/elder-mossripper/",
+      "stats": {
+        "lure": 90.0,
+        "luck": 215.0,
+        "control": 0.2,
+        "resilience": -10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Eldritch Rod",
+      "path": "/wiki/eldritch-rod/",
+      "stats": {
+        "lure": 90.0,
+        "luck": 230.0,
+        "control": 0.05,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Electric Guitar",
+      "path": "/wiki/electric-guitar/",
+      "stats": {
+        "lure": 444.0,
+        "luck": 444.0,
+        "control": 0.14,
+        "resilience": 44.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Ethereal Prism Rod",
+      "path": "/wiki/ethereal-prism-rod/",
+      "stats": {
+        "lure": 95.0,
+        "luck": 195.0,
+        "control": 0.25,
+        "resilience": 40.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Event Horizon Rod",
+      "path": "/wiki/event-horizon-rod/",
+      "stats": {
+        "lure": 10.0,
+        "luck": 30.0,
+        "control": 0.05,
+        "resilience": 5.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Evil Pitchfork",
+      "path": "/wiki/evil-pitchfork/",
+      "stats": {
+        "lure": 150.0,
+        "luck": 120.0,
+        "control": -0.1,
+        "resilience": 66.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Fabulous Rod",
+      "path": "/wiki/fabulous-rod/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 500.0,
+        "control": 0.0,
+        "resilience": 50.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Fallen Rod",
+      "path": "/wiki/fallen-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Fallen Snowblade",
+      "path": "/wiki/fallen-snowblade/",
+      "stats": {
+        "lure": 75.0,
+        "luck": 219.0,
+        "control": 0.39,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Fang of the Eclipse",
+      "path": "/wiki/fang-of-the-eclipse/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 80.0,
+        "control": 0.15,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Fast Rod",
+      "path": "/wiki/fast-rod/",
+      "stats": {
+        "lure": 70.0,
+        "luck": 10.0,
+        "control": 0.05,
+        "resilience": -5.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Firefly Rod",
+      "path": "/wiki/firefly-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Firework Rod",
+      "path": "/wiki/firework-rod/",
+      "stats": {
+        "lure": 35.0,
+        "luck": 45.0,
+        "control": 0.15,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Fischer's Rod",
+      "path": "/wiki/fischers-rod/",
+      "stats": {
+        "lure": 10.0,
+        "luck": 10.0,
+        "control": 0.05,
+        "resilience": 5.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Fischmas Rod",
+      "path": "/wiki/fischmas-rod/",
+      "stats": {
+        "lure": 10.0,
+        "luck": 45.0,
+        "control": 0.05,
+        "resilience": 15.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Fixer's Rod",
+      "path": "/wiki/fixers-rod/",
+      "stats": {
+        "lure": 60.0,
+        "luck": 60.0,
+        "control": 0.3,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Flimsy Rod",
+      "path": "/wiki/flimsy-rod/",
+      "stats": {
+        "lure": 0.0,
+        "luck": 0.0,
+        "control": 0.0,
+        "resilience": 0.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Floatie Rod",
+      "path": "/wiki/floatie-rod/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 140.0,
+        "control": 0.05,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Fortune Rod",
+      "path": "/wiki/fortune-rod/",
+      "stats": {
+        "lure": 30.0,
+        "luck": 200.0,
+        "control": 0.05,
+        "resilience": 10.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Free Spirit Rod",
+      "path": "/wiki/free-spirit-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Friendly Rod",
+      "path": "/wiki/friendly-rod/",
+      "stats": {
+        "lure": 85.0,
+        "luck": 105.0,
+        "control": 0.05,
+        "resilience": 40.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Frog Rod",
+      "path": "/wiki/frog-rod/",
+      "stats": {
+        "lure": 60.0,
+        "luck": 100.0,
+        "control": 0.15,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Frost Warden Rod",
+      "path": "/wiki/frost-warden-rod/",
+      "stats": {
+        "lure": 10.0,
+        "luck": 45.0,
+        "control": 0.05,
+        "resilience": 15.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Frostbane Rod",
+      "path": "/wiki/frostbane-rod/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 85.0,
+        "control": 0.05
+      },
+      "ability": true
+    },
+    {
+      "name": "Frostfire Rod",
+      "path": "/wiki/frostfire-rod/",
+      "stats": {
+        "lure": 20.0,
+        "luck": 35.0,
+        "control": 0.08,
+        "resilience": 12.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Fungal Rod",
+      "path": "/wiki/fungal-rod/",
+      "stats": {
+        "lure": 40.0,
+        "luck": 45.0,
+        "control": 0.0,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Gingerbread Rod",
+      "path": "/wiki/gingerbread-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 65.0,
+        "control": 0.1,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Great Dreamer Rod",
+      "path": "/wiki/great-dreamer-rod/",
+      "stats": {
+        "lure": 75.0,
+        "luck": 147.0,
+        "control": 0.17,
+        "resilience": 17.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Great Rod of Oscar",
+      "path": "/wiki/great-rod-of-oscar/",
+      "stats": {
+        "lure": 95.0,
+        "luck": 280.0,
+        "control": 0.1,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Hades' Soul-Scythe",
+      "path": "/wiki/hades-soul-scythe/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Haunted Rod",
+      "path": "/wiki/haunted-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 50.0,
+        "control": 0.05,
+        "resilience": 0.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Heaven’s Rod",
+      "path": "/wiki/heavens-rod/",
+      "stats": {
+        "lure": 40.0,
+        "luck": 225.0,
+        "control": 0.2,
+        "resilience": 30.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Ice Warpers Rod",
+      "path": "/wiki/ice-warpers-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 60.0,
+        "control": 0.15,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Igneous Rupturer",
+      "path": "/wiki/igneous-rupturer/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Jack-o-Blazer",
+      "path": "/wiki/jack-o-blazer/",
+      "stats": {
+        "lure": 96.0,
+        "luck": 166.6,
+        "control": 0.16,
+        "resilience": 66.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Jinglestar Rod",
+      "path": "/wiki/jinglestar-rod/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 122.5,
+        "control": 0.4,
+        "resilience": 5.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Katana Rod",
+      "path": "/wiki/katana-rod/",
+      "stats": {
+        "lure": 95.0,
+        "luck": 150.0,
+        "control": 0.15,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Kings Rod",
+      "path": "/wiki/kings-rod/",
+      "stats": {
+        "lure": 30.0,
+        "luck": 85.0,
+        "control": 0.15,
+        "resilience": 35.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Kraken Rod",
+      "path": "/wiki/kraken-rod/",
+      "stats": {
+        "lure": 60.0,
+        "luck": 185.0,
+        "control": 0.2,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Krampus's Rod",
+      "path": "/wiki/krampuss-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 15.0,
+        "control": 0.15,
+        "resilience": 8.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Lemonade Serenade",
+      "path": "/wiki/lemonade-serenade/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 150.0,
+        "control": 0.2,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Leprechaun Line",
+      "path": "/wiki/leprechaun-line/",
+      "stats": {
+        "lure": 55.0,
+        "luck": 350.0,
+        "control": 0.0,
+        "resilience": 14.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Leviathan's Fang Rod",
+      "path": "/wiki/leviathans-fang-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Liberty-Line",
+      "path": "/wiki/liberty-line/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Lobster Rod",
+      "path": "/wiki/lobster-rod/",
+      "stats": {
+        "lure": 60.0,
+        "luck": 110.0,
+        "control": 0.3,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Long Rod",
+      "path": "/wiki/long-rod/",
+      "stats": {
+        "lure": 20.0,
+        "luck": 80.0,
+        "control": -0.1,
+        "resilience": 20.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Lucid Rod",
+      "path": "/wiki/lucid-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Lucky Rod",
+      "path": "/wiki/lucky-rod/",
+      "stats": {
+        "lure": 20.0,
+        "luck": 177.0,
+        "control": 0.07,
+        "resilience": 7.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Lullaby",
+      "path": "/wiki/lullaby/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Luminescent Oath",
+      "path": "/wiki/luminescent-oath/",
+      "stats": {
+        "lure": 85.0,
+        "luck": 100.0,
+        "control": 0.1,
+        "resilience": 12.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Maelstrom Rod",
+      "path": "/wiki/maelstrom/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Magma Rod",
+      "path": "/wiki/magma-rod/",
+      "stats": {
+        "lure": 45.0,
+        "luck": 55.0,
+        "control": 0.15,
+        "resilience": 0.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Magnet Rod",
+      "path": "/wiki/magnet-rod/",
+      "stats": {
+        "lure": -10.0,
+        "luck": 0.0,
+        "control": 0.05,
+        "resilience": 0.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Masterline Rod",
+      "path": "/wiki/masterline-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Merlin's Staff",
+      "path": "/wiki/merlins-staff/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Midas Rod",
+      "path": "/wiki/midas-rod/",
+      "stats": {
+        "lure": 70.0,
+        "luck": 79.0,
+        "control": 0.2,
+        "resilience": -30.0
+      },
+      "ability": true
+    },
+    {
+      "name": "MiguRod",
+      "path": "/wiki/migurod/",
+      "stats": {
+        "lure": 427.0,
+        "luck": 237.0,
+        "control": 0.101,
+        "resilience": -175.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Mission Specialist's Rod",
+      "path": "/wiki/mission-specialists-rod/",
+      "stats": {
+        "lure": 60.0,
+        "luck": 60.0,
+        "control": 0.1,
+        "resilience": 40.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Moonlit Rod",
+      "path": "/wiki/moonlit-rod/",
+      "stats": {},
+      "ability": true
+    },
+    {
+      "name": "Mythical Rod",
+      "path": "/wiki/mythical-rod/",
+      "stats": {
+        "lure": 40.0,
+        "luck": 60.0,
+        "control": 0.05,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Nates Blade",
+      "path": "/wiki/nates-blade/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Necrotic Rod",
+      "path": "/wiki/necrotic-rod/",
+      "stats": {
+        "lure": 88.0,
+        "luck": 143.0,
+        "control": 0.05,
+        "resilience": 66.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Nico's Yarncaster",
+      "path": "/wiki/nicos-yarncaster/",
+      "stats": {
+        "lure": 65.0,
+        "luck": 75.0,
+        "control": 0.1,
+        "resilience": 35.0
+      },
+      "ability": true
+    },
+    {
+      "name": "No-Life Rod",
+      "path": "/wiki/no-life-rod/",
+      "stats": {
+        "lure": 90.0,
+        "luck": 105.0,
+        "control": 0.23,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Noctone",
+      "path": "/wiki/noctone/",
+      "stats": {
+        "lure": 85.0,
+        "luck": 155.0,
+        "control": 0.25,
+        "resilience": 65.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Nocturnal Rod",
+      "path": "/wiki/nocturnal-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 70.0,
+        "control": 0.0,
+        "resilience": 0.0
+      },
+      "ability": true
+    },
+    {
+      "name": "North Pole",
+      "path": "/wiki/north-pole/",
+      "stats": {
+        "lure": 90.0,
+        "luck": 177.0,
+        "control": 0.0,
+        "resilience": 25.0
+      },
+      "ability": true
+    },
+    {
+      "name": "North-Star Rod",
+      "path": "/wiki/north-star-rod/",
+      "stats": {
+        "lure": 5.0,
+        "luck": 30.0,
+        "control": 0.04,
+        "resilience": 12.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Olympian Godbreaker",
+      "path": "/wiki/olympian-godbreaker/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Omniscient Spinecaster",
+      "path": "/wiki/omniscient-spinecaster/",
+      "stats": {
+        "lure": 120.0,
+        "luck": 300.0,
+        "control": 0.05,
+        "resilience": 30.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Onirifalx",
+      "path": "/wiki/onirifalx/",
+      "stats": {
+        "lure": 777.0,
+        "luck": 277.0,
+        "control": 0.17
+      },
+      "ability": true
+    },
+    {
+      "name": "Original No-Life Rod",
+      "path": "/wiki/original-no-life-rod/",
+      "stats": {
+        "lure": 99.0,
+        "luck": 100.0,
+        "control": 0.2
+      },
+      "ability": true
+    },
+    {
+      "name": "Paintbrush",
+      "path": "/wiki/paintbrush/",
+      "stats": {
+        "lure": 1618.0,
+        "luck": 333.0,
+        "control": 0.123,
+        "resilience": 45.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Paper Fan Rod",
+      "path": "/wiki/paper-fan-rod/",
+      "stats": {
+        "lure": 70.0,
+        "luck": 75.0,
+        "control": -0.05,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Part",
+      "path": "/wiki/part/",
+      "stats": {
+        "lure": 0.0,
+        "luck": 0.0,
+        "control": 0.0,
+        "resilience": 0.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Patriot Rod",
+      "path": "/wiki/patriot-rod/",
+      "stats": {
+        "lure": 70.0,
+        "luck": 100.0,
+        "control": 0.04,
+        "resilience": 7.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Pen Rod",
+      "path": "/wiki/pen-rod/",
+      "stats": {
+        "lure": 65.0,
+        "luck": 150.0,
+        "control": 0.15,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Peppermint Rod",
+      "path": "/wiki/peppermint-rod/",
+      "stats": {
+        "lure": 350.0,
+        "luck": 50.0,
+        "control": 0.12,
+        "resilience": 12.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Phoenix Rod",
+      "path": "/wiki/phoenix-rod/",
+      "stats": {
+        "lure": 55.0,
+        "luck": 80.0,
+        "control": 0.02,
+        "resilience": 15.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Pinion's Aria",
+      "path": "/wiki/pinions-aria/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Placeholder",
+      "path": "/wiki/placeholder/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Plaguereaver",
+      "path": "/wiki/plaguereaver/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Plastic Rod",
+      "path": "/wiki/plastic-rod/",
+      "stats": {
+        "lure": 10.0,
+        "luck": 15.0,
+        "control": 0.0,
+        "resilience": 10.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Polaris Serenade",
+      "path": "/wiki/polaris-serenade/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 300.0,
+        "control": 0.4,
+        "resilience": 40.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Pool Noodle Rod",
+      "path": "/wiki/pool-noodle-rod/",
+      "stats": {
+        "lure": 60.0,
+        "luck": 60.0,
+        "control": 0.05,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Popsicle Rod",
+      "path": "/wiki/popsicle-rod/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 150.0,
+        "control": 0.0,
+        "resilience": 0.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Poseidon Rod",
+      "path": "/wiki/poseidon-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 165.0,
+        "control": 0.2,
+        "resilience": 40.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Precision Rod",
+      "path": "/wiki/precision-rod/",
+      "stats": {
+        "lure": 20.0,
+        "luck": 150.0,
+        "control": 0.0,
+        "resilience": 15.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Rainbow Cluster Rod",
+      "path": "/wiki/rainbow-cluster-rod/",
+      "stats": {
+        "lure": 65.0,
+        "luck": 180.0,
+        "control": 0.0,
+        "resilience": 25.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Random Rod",
+      "path": "/wiki/random-rod/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 1000.0,
+        "control": 0.1,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Rapid Rod",
+      "path": "/wiki/rapid-rod/",
+      "stats": {
+        "lure": 89.0,
+        "luck": 49.0,
+        "control": 0.0,
+        "resilience": 9.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Reinforced Rod",
+      "path": "/wiki/reinforced-rod/",
+      "stats": {
+        "lure": 40.0,
+        "luck": 65.0,
+        "control": 0.1,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Relic Rod",
+      "path": "/wiki/relic-rod/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 125.0,
+        "control": -0.1,
+        "resilience": 35.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Remembrance (Departed)",
+      "path": "/wiki/remembrance/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 300.0,
+        "control": -0.1,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Remembrance (Living)",
+      "path": "/wiki/remembrance/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 300.0,
+        "control": -0.1,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Requiem",
+      "path": "/wiki/requiem/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Resourceful Rod",
+      "path": "/wiki/resourceful-rod/",
+      "stats": {
+        "lure": 30.0,
+        "luck": 60.0,
+        "control": -0.01,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Riptide Rod",
+      "path": "/wiki/riptide-rod/",
+      "stats": {
+        "lure": 60.0,
+        "luck": 100.0,
+        "control": 0.05,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Rod of the Cosmos",
+      "path": "/wiki/rod-of-the-cosmos/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 135.0,
+        "control": 0.1,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Rod of the Depths",
+      "path": "/wiki/rod-of-the-depths/",
+      "stats": {
+        "lure": 65.0,
+        "luck": 130.0,
+        "control": 0.15,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Rod Of The Eternal King",
+      "path": "/wiki/rod-of-the-eternal-king/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 160.0,
+        "control": 0.175,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Rod Of The Exalted One",
+      "path": "/wiki/rod-of-the-exalted-one/",
+      "stats": {
+        "lure": 55.0,
+        "luck": 170.0,
+        "control": 0.15,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Rod Of The Forgotten Fang",
+      "path": "/wiki/rod-of-the-forgotten-fang/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 145.0,
+        "control": 0.22,
+        "resilience": 25.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Rod Of The Zenith",
+      "path": "/wiki/rod-of-the-zenith/",
+      "stats": {
+        "lure": 85.0,
+        "luck": 145.0,
+        "control": -0.1,
+        "resilience": 12.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Rod Of Time",
+      "path": "/wiki/rod-of-time/",
+      "stats": {
+        "lure": 20.0,
+        "luck": 25.0,
+        "control": 0.05,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Rose Rod",
+      "path": "/wiki/rose-rod/",
+      "stats": {
+        "lure": 70.0,
+        "luck": 65.0,
+        "control": 0.14,
+        "resilience": 2.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Ruinous Oath",
+      "path": "/wiki/ruinous-oath/",
+      "stats": {
+        "lure": 95.0,
+        "luck": 500.0,
+        "control": 0.08,
+        "resilience": 25.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Sand Castle Caster",
+      "path": "/wiki/sand-castle-caster/",
+      "stats": {
+        "lure": 70.0,
+        "luck": 100.0,
+        "control": 0.05,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Sanguine Spire",
+      "path": "/wiki/sanguine-spire/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 100.0,
+        "control": 0.125
+      },
+      "ability": true
+    },
+    {
+      "name": "Santa's Miracle Rod",
+      "path": "/wiki/santas-miracle-rod/",
+      "stats": {
+        "lure": 125.0,
+        "luck": 125.0,
+        "control": 0.25,
+        "resilience": 25.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Scarlet Spincaster Rod",
+      "path": "/wiki/scarlet-spincaster-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 170.0,
+        "control": -0.2,
+        "resilience": 150.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Scurvy Rod",
+      "path": "/wiki/scurvy-rod/",
+      "stats": {
+        "lure": 25.0,
+        "luck": 50.0,
+        "control": 0.0,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Seasons Rod",
+      "path": "/wiki/seasons-rod/",
+      "stats": {
+        "lure": 25.0,
+        "luck": 70.0,
+        "control": 0.03,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Seraphic Rod",
+      "path": "/wiki/seraphic-rod/",
+      "stats": {
+        "lure": 95.0,
+        "luck": 150.0,
+        "control": 0.25,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Shamrock Rod",
+      "path": "/wiki/shamrock-rod/",
+      "stats": {
+        "lure": 25.0,
+        "luck": 150.0,
+        "control": 0.15,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Silly Fun Happy Rod",
+      "path": "/wiki/silly-fun-happy-rod/",
+      "stats": {
+        "luck": 250.0,
+        "control": -0.01
+      },
+      "ability": true
+    },
+    {
+      "name": "Smurf Rod",
+      "path": "/wiki/smurf-rod/",
+      "stats": {
+        "lure": 15.0,
+        "luck": 80.0,
+        "control": 0.1,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "SOULREAPER",
+      "path": "/wiki/soulreaper/",
+      "stats": {
+        "lure": 999.9999,
+        "luck": 288.88,
+        "control": 0.177,
+        "resilience": 16.66
+      },
+      "ability": true
+    },
+    {
+      "name": "Spiritbinder",
+      "path": "/wiki/spiritbinder/",
+      "stats": {
+        "lure": 90.0,
+        "luck": 25.0,
+        "control": 0.03,
+        "resilience": 5.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Spooky Rod",
+      "path": "/wiki/spooky-rod/",
+      "stats": {
+        "lure": 75.0,
+        "luck": 66.0,
+        "control": 0.2,
+        "resilience": -10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Starshell Rod",
+      "path": "/wiki/starshell-rod/",
+      "stats": {
+        "lure": 85.0,
+        "luck": 180.0,
+        "control": 0.1,
+        "resilience": 25.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Steady Rod",
+      "path": "/wiki/steady-rod/",
+      "stats": {
+        "lure": -60.0,
+        "luck": 35.0,
+        "control": 0.05,
+        "resilience": 30.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Steampunk Rod",
+      "path": "/wiki/steampunk-rod/",
+      "stats": {
+        "lure": 75.0,
+        "luck": 90.0,
+        "control": 0.1,
+        "resilience": 30.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Stone Hammer",
+      "path": "/wiki/stone-hammer/",
+      "stats": {
+        "lure": 100.0,
+        "luck": 100.0,
+        "control": 0.5,
+        "resilience": 0.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Stone Rod",
+      "path": "/wiki/stone-rod/",
+      "stats": {
+        "lure": -5.0,
+        "luck": 40.0,
+        "control": 0.2,
+        "resilience": 5.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Summit Rod",
+      "path": "/wiki/summit-rod/",
+      "stats": {
+        "lure": 45.0,
+        "luck": 75.0,
+        "control": 0.25,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Sunken Rod",
+      "path": "/wiki/sunken-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 150.0,
+        "control": 0.15,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Superstar Rod",
+      "path": "/wiki/superstar-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 70.0,
+        "control": 0.1,
+        "resilience": 15.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Sweet-Stinger",
+      "path": "/wiki/sweet-stinger/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Sword of Darkness",
+      "path": "/wiki/sword-of-darkness/",
+      "stats": {
+        "lure": 250.0,
+        "luck": 250.0,
+        "control": -0.17,
+        "resilience": -50.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Tempest Rod",
+      "path": "/wiki/tempest-rod/",
+      "stats": {
+        "lure": 90.0,
+        "luck": 120.0,
+        "control": 0.15,
+        "resilience": 40.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Test Rod",
+      "path": "/wiki/test-rod/",
+      "stats": {
+        "lure": 150.0,
+        "luck": 150.0,
+        "control": 0.15,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Thalassar's ruin",
+      "path": "/wiki/thalassars-ruin/",
+      "stats": {
+        "control": -0.2
+      },
+      "ability": true
+    },
+    {
+      "name": "The Boom Ball",
+      "path": "/wiki/the-boom-ball/",
+      "stats": {
+        "lure": 0.0,
+        "luck": 0.0,
+        "control": 0.5,
+        "resilience": -500.0
+      },
+      "ability": true
+    },
+    {
+      "name": "The Lost Rod",
+      "path": "/wiki/the-lost-rod/",
+      "stats": {
+        "lure": 45.0,
+        "luck": 90.0,
+        "control": 0.08,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Tidal Wave Rod",
+      "path": "/wiki/tidal-wave-rod/",
+      "stats": {
+        "lure": 50.0,
+        "luck": 65.0,
+        "control": 0.1,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Tidemourner",
+      "path": "/wiki/tidemourner/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Toxic Spire Rod",
+      "path": "/wiki/toxic-spire-rod/",
+      "stats": {
+        "lure": 87.0,
+        "luck": 248.0,
+        "control": 0.3,
+        "resilience": 50.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Toxinburst Rod",
+      "path": "/wiki/toxinburst-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Training Rod",
+      "path": "/wiki/training-rod/",
+      "stats": {
+        "lure": 10.0,
+        "luck": -70.0,
+        "control": 0.2,
+        "resilience": 20.0
+      },
+      "ability": false
+    },
+    {
+      "name": "Tranquility Rod",
+      "path": "/wiki/tranquility-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Treasure Rod",
+      "path": "/wiki/treasure-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Trident Rod",
+      "path": "/wiki/trident-rod/",
+      "stats": {
+        "lure": 35.0,
+        "luck": 150.0,
+        "control": 0.05,
+        "resilience": 0.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Tryhard Rod",
+      "path": "/wiki/tryhard-rod/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 999.0,
+        "control": -0.37,
+        "resilience": -500.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Upside-Down Rod",
+      "path": "/wiki/upside-down-rod/",
+      "stats": {
+        "lure": 0.0,
+        "luck": 0.0,
+        "control": 0.0,
+        "resilience": 0.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Verdant Oath",
+      "path": "/wiki/verdant-oath/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "Verdant Shear Rod",
+      "path": "/wiki/verdant-shear-rod/",
+      "stats": {},
+      "ability": false
+    },
+    {
+      "name": "View Smasher",
+      "path": "/wiki/view-smasher/",
+      "stats": {
+        "lure": 60.0,
+        "luck": 230.0,
+        "control": 0.25,
+        "resilience": 25.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Vinefang Rod",
+      "path": "/wiki/vinefang-rod/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 117.0,
+        "control": -0.11,
+        "resilience": -16.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Vineweaver Rod",
+      "path": "/wiki/vineweaver-rod/",
+      "stats": {
+        "lure": 80.0,
+        "luck": 117.0,
+        "control": 0.1,
+        "resilience": -20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Volcanic Rod",
+      "path": "/wiki/volcanic-rod/",
+      "stats": {
+        "lure": 40.0,
+        "luck": 90.0,
+        "control": 0.1,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Voyager Rod",
+      "path": "/wiki/voyager-rod/",
+      "stats": {
+        "lure": 45.0,
+        "luck": 85.0,
+        "control": 0.08,
+        "resilience": 20.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Webweaver Rod",
+      "path": "/wiki/webweaver-rod/",
+      "stats": {
+        "lure": 125.0,
+        "luck": 250.0,
+        "control": 0.03,
+        "resilience": 10.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Wicked Fang Rod",
+      "path": "/wiki/wicked-fang-rod/",
+      "stats": {
+        "lure": 95.0,
+        "luck": 140.0,
+        "control": 0.0,
+        "resilience": 15.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Wildflower Rod",
+      "path": "/wiki/wildflower-rod/",
+      "stats": {
+        "lure": 70.0,
+        "luck": 75.0,
+        "control": 0.17,
+        "resilience": 17.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Wind Elemental",
+      "path": "/wiki/wind-elemental/",
+      "stats": {
+        "lure": 555.0,
+        "luck": 555.0,
+        "control": 0.055,
+        "resilience": 55.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Wingkeeper",
+      "path": "/wiki/wingkeeper/",
+      "stats": {
+        "lure": 111.0,
+        "luck": 222.0,
+        "control": 0.11,
+        "resilience": 33.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Wingripper",
+      "path": "/wiki/wingripper/",
+      "stats": {
+        "lure": 222.0,
+        "luck": 222.0,
+        "control": 0.22,
+        "resilience": 22.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Wisdom Rod",
+      "path": "/wiki/wisdom-rod/",
+      "stats": {
+        "lure": 55.0,
+        "luck": 80.0,
+        "control": -0.02,
+        "resilience": 40.0
+      },
+      "ability": true
+    },
+    {
+      "name": "Zeus Rod",
+      "path": "/wiki/zeus-rod/",
+      "stats": {
+        "lure": 70.0,
+        "luck": 90.0,
+        "control": 0.05,
+        "resilience": 20.0
+      },
+      "ability": true
+    }
+  ]
+}

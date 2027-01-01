@@ -15,7 +15,7 @@ PY
 python -m PyInstaller --noconfirm --clean --onedir --windowed --name FischAI --icon app.icns \
  --osx-bundle-identifier hu.climatic285.fischai --collect-all mss --hidden-import mss.darwin \
  --exclude-module pystray --exclude-module torch --exclude-module ultralytics \
- --add-data 'app/*.npz:.' --add-data 'app/models.json:.' --add-data 'app/icon.ico:.' app/main.py
+ --add-data 'app/*.npz:.' --add-data 'app/models.json:.' --add-data 'app/rod_catalog.json:.' --add-data 'app/icon.ico:.' app/main.py
 APP=dist/FischAI.app
 codesign --verify --deep --strict "$APP"
 "$APP/Contents/MacOS/FischAI" --self-test

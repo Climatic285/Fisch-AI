@@ -1,4 +1,4 @@
-# Fisch AI 1.3.1 Beta • Gyors útmutató
+# Fisch AI 1.4.0 Beta • Gyors útmutató
 
 A Windows x64 telepítő és a chiphez illő Mac alkalmazás a [kiadások](https://github.com/Climatic285/Fisch-AI/releases) oldalán található. A helyi összeállításról a [Windows útmutató](BUILD.md) és a [Mac útmutató](MAC.md) szól. A korábbi példányt ne futtasd párhuzamosan. A mentések első megnyitása előtt zárt alkalmazás mellett másold külön helyre a teljes adatkönyvtárat: Windows: `%LOCALAPPDATA%\FischAI`; Mac: `~/Library/Application Support/FischAI`. A régi verzió nem feltétlenül érti az új NPZ-formátumot.
 
@@ -25,3 +25,8 @@ A megosztható diagnosztika csak verziót és számlálókat tartalmaz. A normá
 ## Közösségi tanulás
 
 A fogások megosztása és a közös modell használata külön, alapból kikapcsolt lehetőség. A [közösségi útmutató](KOZOSSEG.md) bemutatja a helyi szervert, a kulcskezelést és a közös szerver üzembe helyezésének feltételeit. Jelenleg nincs üzemelő nyilvános szerver.
+
+
+## Program- és wiki-frissítések
+
+A Modelltanítás lapon a botlistából válassz, illetve ismeretlen bothoz gépelj egyedi nevet és nyomd meg a Betöltés gombot. A botstatisztikák tájékoztatók; különleges készséget a játékban még kézzel kell használni, ha nincs igazolt detektor. A Beállítások lapon kikapcsolható az automatikus GitHub- és wiki-ellenőrzés. Új kiadásnál a Telepítő letöltése ellenőrzi a csomag méretét és SHA-256 kivonatát. Nyisd meg a Letöltések mappáját, lépj ki a Fisch AI-ból, és futtasd az EXE-t vagy telepítsd a megfelelő Mac DMG/ZIP csomagot. Az unsigned telepítő és a GitHub-kivonat nem helyettesíti a kiadói aláírást. Frissítés előtt továbbra is készíts adatmentést.

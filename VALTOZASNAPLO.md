@@ -1,3 +1,12 @@
+# 1.4.0 Beta
+
+- Színfüggetlen geometriai REEL-jelölt felismerése többféle vezérlőcsíkhoz. Új színes csíkhoz a független horgászati felirat, a jelölő és a haladássáv szükséges; a korábbi megerősítési szabályok maradnak.
+- 222 dokumentált botnév, 183 statisztikás tétel (Fisch Wiki lista és Black Fairy adatlap, 2027-01-01). A frissítés csak tényadatokat tölt le, nem játékutasításokat. Szünetben válassz botprofilt; egyedi nevet továbbra is beírhatsz.
+- A Black Fairy Rod szerepel a közös botlistában. A Soul Judgement és a többi különleges művelet képi felismerése nem igazolt, automatikus aktiválást nem ígérünk.
+- GitHub-frissítéskeresés induláskor és hatóránként, platformnak megfelelő telepítő kézi letöltése SHA-256 és méret ellenőrzéssel. A telepítés kézzel történik, korábbi mentéseket nem törlünk.
+- A wiki-katalógus napi, kikapcsolható frissítése. Hálózati vagy adathibánál a helyi katalógus megmarad.
+- A közösségi helyi szerver az új botlistát kezeli. Központi, folyamatosan elérhető HTTPS-szolgáltatás még nincs telepítve.
+
 # 1.3.1 Beta
 
 - Windows x64, Apple Silicon és Intel macOS összeállítás egyetlen GitHub-folyamatban.

@@ -8,6 +8,7 @@ from neural import Coach, gpu_trainer
 from research import TOPICS, DEFAULT_TOPIC, History, ResearchService, browser_query, public_url
 from tray_bridge import TrayBridge
 from version import VERSION
+import rod_catalog,updater
 from safety import Camera,Watch,shutdown
 from pathlib import Path
 from start_gate import StartGate
@@ -45,6 +46,8 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         try:initial_profile=profile_file.read_text(encoding='utf-8').strip()[:70] or initial_profile
         except (OSError,UnicodeError):pass
     coach=Coach(learner.path.parent,initial_profile,persist=not demo)
+    catalog_cache=learner.path.parent/'rod_catalog.json'
+    catalog=rod_catalog.load(None if demo else catalog_cache)
     research_service=ResearchService(History(learner.path.parent/'tactics_history.json',persist=not demo))
     tray=TrayBridge(supported=not demo and sys.platform=='win32')
     tray.emergency=lambda:watch.halt('Tálca – leállítva.')
@@ -128,6 +131,17 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     research_history=tk.StringVar(value='Korábbi kutatások')
     research_source=tk.StringVar(value='Válassz egy forrást a részletekhez.')
     rod_profile=tk.StringVar(value=coach.profile);active_profile=tk.StringVar(value=coach.profile)
+    rod_info=tk.StringVar(value=rod_catalog.describe(catalog,coach.profile))
+    catalog_status=tk.StringVar(value=f"{len(catalog['rods'])} bot · wiki-adatok: {catalog['updated']}")
+    update_notice=tk.StringVar(value=f'v{VERSION} · Nincs még ellenőrizve')
+    update_auto=tk.BooleanVar(value=config.get('update_auto',True) is True)
+    catalog_auto=tk.BooleanVar(value=config.get('catalog_auto',True) is True)
+    update_queue=queue.Queue();update_busy=set();update_next={'check':0.,'catalog':0.};release=None;downloaded=None
+    update_cancel=threading.Event()
+    updates_dir=learner.path.parent/'Updates'
+    if not demo:
+        try:update_next['catalog']=time.monotonic()+max(0.,86400-max(0.,time.time()-catalog_cache.stat().st_mtime))
+        except OSError:pass
     ai_real=tk.StringVar(value='0');ai_human=tk.StringVar(value='0');ai_training=tk.StringVar(value='0')
     ai_status=tk.StringVar(value='Mintagyűjtés');ai_detail=tk.StringVar(value='');ai_backend=tk.StringVar(value='');observe_info=tk.StringVar(value='A saját horgászatod mintáiból tanul.')
     neural_assist=tk.BooleanVar(value=True);gpu_enabled=tk.BooleanVar(value=True)
@@ -146,6 +160,8 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     check(bgrow,'X: háttérbe helyezés',hide_on_close).pack(side='left',padx=8)
     check(notes,'Animáció',animation).pack(anchor='w',padx=15)
     label(notes,'Az X elrejtheti az ablakot. Teljes leállításhoz válaszd a Kilépés gombot.',9,SUB).pack(anchor='w',padx=15)
+    label(notes,'',10,TEAL,textvariable=update_notice,wraplength=620).pack(anchor='w',padx=15,pady=(4,0))
+    button(notes,'Frissítések',lambda:show('settings')).pack(anchor='w',padx=15,pady=(2,7))
     # Prompt page
     prompt_page=pages['prompt'];pbox=card(prompt_page,'Utasítás');pbox.pack(fill='both',expand=True)
     prompt=tk.Text(pbox,height=4,wrap='word',bg=PANEL2,fg=TEXT,insertbackground=TEAL,selectbackground='#294f62',relief='flat',bd=0,padx=12,pady=10,font=('Segoe UI',12));prompt.pack(fill='x',padx=18,pady=(2,10));prompt.insert('1.0','Menj előre 3 másodpercet, majd jobbra 1 mp, ugorj, horgássz 1 halat.')
@@ -173,8 +189,15 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     label(teach,'',10,TEAL,textvariable=observe_info,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=(0,12))
     net=card(neural_page,'Neurális modell');net.pack(fill='both',expand=True)
     pr=frame(net);pr.pack(fill='x',padx=18,pady=(0,5));label(pr,'Horgászbot profil:',10,SUB).pack(side='left')
-    profile_entry=tk.Entry(pr,textvariable=rod_profile,bg=PANEL2,fg=TEXT,insertbackground=TEAL,relief='flat',width=22);profile_entry.pack(side='left',padx=8,ipady=6)
+    profile_entry=ttk.Combobox(pr,textvariable=rod_profile,values=rod_catalog.choices(catalog),width=26)
+    profile_entry.pack(side='left',padx=8,ipady=6)
+    profile_entry.bind('<<ComboboxSelected>>',lambda e:switch_profile())
     profile_button=button(pr,'Betöltés',lambda:switch_profile());profile_button.pack(side='left')
+    label(net,'',10,TEAL,textvariable=rod_info,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=4)
+    label(net,'',9,SUB,textvariable=catalog_status).pack(anchor='w',padx=18)
+    button(net,'Wiki-adatok frissítése',lambda:start_update('catalog')).pack(anchor='w',padx=18,pady=4)
+    label(net,'Másik bot választásakor külön profil töltődik be. Ismeretlen bot nevét kézzel is beírhatod.',9,SUB,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=(0,4))
+    rod_profile.trace_add('write',lambda *_:rod_info.set(rod_catalog.describe(catalog,rod_profile.get())))
     label(net,'',11,TEAL,bold=True,textvariable=ai_status,wraplength=650).pack(anchor='w',padx=18,pady=(5,2))
     label(net,'',10,SUB,textvariable=ai_detail,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=(0,4))
     label(net,'',9,SUB,textvariable=ai_backend,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=(0,7))
@@ -227,20 +250,21 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         summary_view.configure(state='normal');summary_view.delete('1.0','end');summary_view.configure(state='disabled');research_history.set('')
     button(search_card,'Keresés megszakítása',cancel_search).pack(anchor='w',padx=14)
     from community import Link,RODS
-    link=Link()
+    link=Link();link.allowed_rods=rod_catalog.choices(catalog)
     panel=card(pages['data'],'Közösségi tanulás · választható')
     panel.pack(fill='x',pady=8)
     address=tk.StringVar(value='http://127.0.0.1:8765')
     secret=tk.StringVar()
-    rod=tk.StringVar()
+    rod=tk.StringVar(value=next((v for v in link.allowed_rods if rod_catalog.key(v)==rod_catalog.key(coach.profile)),''))
     share=tk.BooleanVar(value=False)
     receive=tk.BooleanVar(value=False)
     net_state=tk.StringVar(value=link.status)
     label(panel,'Csak megbízható szervert használj. A szerver látja az IP-címedet és a kulcsodhoz rendelt azonosítót. Megosztáskor az új, igazolt fogások eredményét, a bot típusát, a módot és összesített mozgásmintákat küldünk. Korábbi fogásokat nem töltünk fel.',9,SUB,wraplength=560,justify='left').pack(anchor='w',padx=16)
     for title,var in [('Szerver',address),('Hozzáférési kulcs',secret),('Horgászbot a közös modellhez',rod)]:
         label(panel,title,9,SUB).pack(anchor='w',padx=16)
-        field=ttk.Combobox(panel,textvariable=var,values=RODS,state='readonly') if var is rod else tk.Entry(panel,textvariable=var,show='*' if var is secret else '',bg=PANEL2,fg=TEXT,insertbackground=TEAL)
+        field=ttk.Combobox(panel,textvariable=var,values=link.allowed_rods,state='readonly') if var is rod else tk.Entry(panel,textvariable=var,show='*' if var is secret else '',bg=PANEL2,fg=TEXT,insertbackground=TEAL)
         field.pack(fill='x',padx=16,pady=3)
+        if var is rod:community_rod_box=field
     check(panel,'Megosztom az új fogások összesített adatait',share).pack(anchor='w',padx=14)
     check(panel,'Használom a közös modellt és az automatikus frissítést',receive).pack(anchor='w',padx=14)
     def disconnect(*_):
@@ -298,6 +322,15 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     settings=pages['settings'];sbox=card(settings,'Játékvezérlés');sbox.pack(fill='x');controls=frame(sbox);controls.pack(fill='x',padx=18,pady=(0,10));check(controls,'Automatikus horgászat (egér + SHAKE Enter)',enabled).pack(anchor='w',pady=3);check(controls,'Automatikus billentyűvezérlés (WASD és ugrás)',keys_enabled).pack(anchor='w',pady=3);check(controls,'Automatikus bedobás (F8 mód)',autocast).pack(anchor='w',pady=3);sr=frame(controls);sr.pack(fill='x',pady=(5,2));label(sr,'SHAKE mód:',10,SUB).pack(side='left');ttk.Combobox(sr,textvariable=shake_method,values=['UI Navigation (Enter)','Egér (régi mód)'],state='readonly',width=23).pack(side='left',padx=8);label(controls,'Roblox Settings: UI Navigation Toggle = On. Enter csak kék körvonalnál.',9,TEAL,wraplength=650,justify='left').pack(anchor='w',pady=(0,4));rr=frame(controls);rr.pack(fill='x',pady=12);label(rr,'Monitor:',10,SUB).pack(side='left');ttk.Combobox(rr,textvariable=monitor_var,values=['Auto']+list(map(str,range(1,len(monitors)))),width=6,state='readonly').pack(side='left',padx=8);label(rr,'Bedobás (mp):',10,SUB).pack(side='left',padx=(14,4));ttk.Spinbox(rr,from_=.15,to=3.,increment=.05,textvariable=duration,width=7).pack(side='left');wr=frame(controls);wr.pack(fill='x',pady=(0,6));label(wr,'Roblox ablak:',10,SUB).pack(side='left');window_box=ttk.Combobox(wr,textvariable=window_var,values=['Automatikus Roblox-keresés'],state='readonly',width=38);window_box.pack(side='left',fill='x',expand=True,padx=8);button(wr,'Frissítés',lambda:refresh_windows()).pack(side='right');label(controls,'',10,TEAL,textvariable=window_status,wraplength=650,justify='left').pack(anchor='w',pady=(2,6));label(controls,'A Roblox legyen maximalizálva, 16:9 képarányban. Az Auto monitor a Roblox ablakához igazodik. Először teszteld a felismerést egérmozgás nélkül.',10,WARN,wraplength=650,justify='left').pack(anchor='w',pady=(3,10))
     ai=card(settings,'Helyi AI (opcionális)');ai.pack(fill='x',pady=12);label(ai,'Ollama modell neve',10,SUB).pack(anchor='w',padx=18);tk.Entry(ai,textvariable=ollama_model,bg=PANEL2,fg=TEXT,insertbackground=TEAL,relief='flat',font=('Segoe UI',11)).pack(fill='x',padx=18,pady=8,ipady=8);label(ai,'Csak a helyi gépen futó Ollama szolgáltatást használja. Az offline értelmezéshez nem kell modell vagy internet.',10,SUB,wraplength=620,justify='left').pack(anchor='w',padx=18,pady=(0,16))
     if demo:label(settings,'Bemutató mód: a rendszer nem küld egér- vagy billentyűparancsokat.',10,WARN,BG).pack(anchor='w',pady=5)
+    update_card=card(settings,'Program- és botadat-frissítések');update_card.pack(fill='x',pady=8)
+    check(update_card,'Új programverzió automatikus keresése',update_auto).pack(anchor='w',padx=14)
+    check(update_card,'Wiki botadatbázis napi frissítése',catalog_auto).pack(anchor='w',padx=14)
+    label(update_card,'',10,TEAL,textvariable=update_notice,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=4)
+    label(update_card,'Csak a nyilvános GitHub- és wiki-oldalakat kérjük le; a keresés nem küldi el a tanulási mintákat. Béta kiadást is jelez. A letöltés SHA-256 ellenőrzésű, a telepítés kézzel indul, előtte lépj ki.',9,SUB,wraplength=650,justify='left').pack(anchor='w',padx=18)
+    ub=frame(update_card);ub.pack(anchor='w',padx=14,pady=6)
+    check_update_button=button(ub,'Frissítés keresése',lambda:start_update('check'));check_update_button.pack(side='left')
+    download_button=button(ub,'Telepítő letöltése',lambda:start_update('download'));download_button.pack(side='left',padx=6);download_button.configure(state='disabled')
+    folder_button=button(ub,'Letöltések mappája',lambda:open_update_folder());folder_button.pack(side='left',padx=6);folder_button.configure(state='disabled')
     # Logs page
     lbox=card(pages['logs'],'Események');lbox.pack(fill='both',expand=True);log_view=tk.Text(lbox,bg=PANEL2,fg=TEXT,relief='flat',state='disabled',wrap='word',font=('Consolas',10),padx=10,pady=10);log_view.pack(fill='both',expand=True,padx=18,pady=(4,16))
     from pathlib import Path
@@ -427,6 +460,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         train_button.configure(state='disabled' if coach.busy else 'normal')
         simulation_button.configure(state='disabled' if coach.busy or activity!='IDLE' else 'normal')
         profile_button.configure(state='disabled' if coach.busy or activity!='IDLE' or gate.pending else 'normal')
+        profile_entry.configure(state='disabled' if coach.busy or activity!='IDLE' or gate.pending else 'normal')
     def switch_profile():
         nonlocal coach
         if activity!='IDLE' or gate.pending or coach.busy:return
@@ -436,6 +470,8 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         if getattr(coach,'writing',None):coach.writing.result()
         coach=Coach(learner.path.parent,name,persist=not demo,prefer_gpu=gpu_enabled.get())
         rod_profile.set(coach.profile);active_profile.set(coach.profile)
+        match=next((v for v in link.allowed_rods if rod_catalog.key(v)==rod_catalog.key(coach.profile)),None)
+        if match:rod.set(match)
         if not demo:
             try:profile_file.parent.mkdir(parents=True,exist_ok=True);profile_file.write_text(coach.profile,encoding='utf-8')
             except OSError as e:log('Profilmentés: '+str(e))
@@ -713,10 +749,81 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         elif event.keysym=='F9':stop('Vészleállítás.')
     if demo:
         for k in ('F6','F7','F8','F9'):root.bind('<'+k+'>',demo_handler)
+    def start_update(kind):
+        nonlocal release,downloaded
+        if demo:
+            update_notice.set('Bemutató mód · nincs hálózati kérés.');return
+        if kind in update_busy:return
+        if kind=='download' and (not release or activity!='IDLE' or gate.pending):
+            update_notice.set('A letöltést szünetben indítsd, elérhető kiadás esetén.');return
+        if kind=='check' and 'download' in update_busy:return
+        update_busy.add(kind)
+        if kind in ('check','catalog'):
+            update_next[kind]=time.monotonic()+(updater.CHECK_INTERVAL if kind=='check' else 86400)
+        if kind=='catalog':catalog_status.set('Wiki-adatok ellenőrzése…')
+        elif kind=='check':update_notice.set('GitHub-kiadások ellenőrzése…')
+        else:
+            update_cancel.clear();downloaded=None;folder_button.configure(state='disabled')
+            update_notice.set('Ellenőrzött telepítő letöltése…')
+            download_button.configure(state='disabled')
+        selected_release=release
+        def job():
+            try:
+                if kind=='catalog':value=rod_catalog.refresh(catalog_cache)
+                elif kind=='check':value=updater.check()
+                else:
+                    last=[-1]
+                    def progress(n,total):
+                        pct=int(100*n/total)
+                        if pct!=last[0]:last[0]=pct;update_queue.put(('progress',pct,None))
+                    value=updater.download(selected_release,updates_dir,cancel=update_cancel,progress=progress)
+                update_queue.put((kind,value,None))
+            except Exception as e:update_queue.put((kind,None,str(e)[:180]))
+        threading.Thread(target=job,daemon=True).start()
+
+    def open_update_folder():
+        if not downloaded or not downloaded.is_file() or activity!='IDLE':return
+        try:
+            if sys.platform=='win32':os.startfile(str(updates_dir))
+            elif sys.platform=='darwin':
+                import subprocess;subprocess.Popen(['open',str(updates_dir)])
+        except OSError as e:update_notice.set('Mappa megnyitása sikertelen: '+str(e))
+
+    def poll_updates(now):
+        nonlocal catalog,release,downloaded
+        while True:
+            try:kind,value,error=update_queue.get_nowait()
+            except queue.Empty:break
+            if kind=='progress':
+                update_notice.set(f'Telepítő letöltése: {value}%');continue
+            update_busy.discard(kind)
+            if error:
+                if kind=='catalog':catalog_status.set(f'Wiki nem elérhető · a {len(catalog["rods"])} helyi bot megmaradt.')
+                else:update_notice.set('Frissítési hiba · '+error)
+                log('Frissítés: '+kind+' · '+error)
+            elif kind=='catalog':
+                catalog=value;known=rod_catalog.choices(catalog)
+                link.allowed_rods=known;profile_entry.configure(values=known);community_rod_box.configure(values=known)
+                catalog_status.set(f'{len(catalog["rods"])} bot · wiki-adatok: {catalog["updated"]}')
+                rod_info.set(rod_catalog.describe(catalog,rod_profile.get()));log(catalog_status.get())
+            elif kind=='check':
+                release=value
+                update_notice.set(f'Új kiadás: {value.tag} · {value.size//1048576} MB' if value else f'v{VERSION} · Nincs újabb megfelelő kiadás.')
+                log(update_notice.get())
+            elif kind=='download':
+                downloaded=value;folder_button.configure(state='normal')
+                update_notice.set(f'Letöltve és ellenőrizve: {value.name}. Lépj ki, majd telepítsd a Letöltések mappájából.')
+                log(update_notice.get())
+            download_button.configure(state='normal' if release and 'download' not in update_busy else 'disabled')
+        if not demo and activity=='IDLE' and not gate.pending:
+            if update_auto.get() and now>=update_next['check']:start_update('check')
+            if catalog_auto.get() and now>=update_next['catalog']:start_update('catalog')
+
     def tick():
         nonlocal last_display,last_detect,activity,last_ai_refresh,planning
         try:
             now_tick=time.monotonic()
+            poll_updates(now_tick)
             if instance is not None and instance.poll():restore_window()
             if poll_tray(now_tick):return
             report=research_service.poll()
@@ -794,10 +901,10 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     button(data,'Kalibráció – vezérlésmentes próba',calibrate).pack(anchor='w',padx=14)
     def close():
         nonlocal closing
-        link.off()
+        link.off();update_cancel.set()
         closing=True;watch.done.set();camera.done.set();stop('Alkalmazás bezárása.');tray.close();
         if not demo:
-            try:write_json(prefs,dict(animation=animation.get(),hide=hide_after_start.get(),x=hide_on_close.get()))
+            try:write_json(prefs,dict(animation=animation.get(),hide=hide_after_start.get(),x=hide_on_close.get(),update_auto=update_auto.get(),catalog_auto=catalog_auto.get()))
             except OSError:pass
         if cap:cap.close()
         root.destroy()

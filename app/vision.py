@@ -339,6 +339,67 @@ class Vision:
         fish=max(search)[1] if search else None
         return Reel(left,right,fish,y,prog,.90 if fish is not None else .62)
 
+    def _geometry_reel(self,rgb,known=None):
+        """Shape/contrast candidate independent of hue; callers require the reel hint.
+        Track and progress locations are still the established 640x360 layout.
+        """
+        a=rgb.astype(np.int16);g=grayscale(rgb);x0,x1=196,445
+        candidates=[]
+        for y in range(280,312,2):
+            line=np.median(a[y-3:y+4,x0:x1],axis=0)
+            dark=line[line.mean(1)<82]
+            if len(dark)<24:continue
+            # Most common coarse dark-track colour, not the surrounding scene.
+            colors,counts=np.unique((dark//8).astype(np.int16),axis=0,return_counts=True)
+            dominant=colors[np.argmax(counts)]
+            bg=np.median(dark[np.max(np.abs(dark//8-dominant),axis=1)<=1],axis=0)
+            diff=np.max(np.abs(line-bg),axis=1)
+            for l,r,n in runs(diff>=26,gap=8):
+                w=r-l
+                if not 30<=w<=215 or n/w<.82:continue
+                if known and not .75*(known.right-known.left)<=w<=1.28*(known.right-known.left):continue
+                left,right=l+x0,r+x0
+                rect=a[y-3:y+4,left:right];fill=np.median(rect,axis=(0,1))
+                if np.max(np.abs(fill-bg))<26:continue
+                uniform=(np.max(np.abs(rect-fill),axis=2)<23).mean()
+                outside=np.concatenate((line[:max(0,l-3)],line[min(len(line),r+3):]),axis=0)
+                if len(outside)<18 or uniform<.72 or (np.max(np.abs(outside-bg),axis=1)<24).mean()<.70:continue
+                # A shallow rectangular fill has horizontal edges above and below.
+                top=np.median(a[y-11:y-8,left:right],axis=(0,1));bottom=np.median(a[y+9:y+12,left:right],axis=(0,1))
+                if min(np.max(np.abs(top-fill)),np.max(np.abs(bottom-fill)))<15:continue
+                # Find a thin progress stripe anchored to the fixed left end.
+                progs=[]
+                for py in range(y+16,min(351,y+25)):
+                    mid=np.median(a[py-1:py+2,248:392],axis=0)
+                    top2=np.median(a[py-5:py-3,248:392],axis=0)
+                    bot2=np.median(a[py+3:py+5,248:392],axis=0)
+                    contrast=np.minimum(np.max(np.abs(mid-top2),axis=1),np.max(np.abs(mid-bot2),axis=1))
+                    stripe=(contrast>=36)&(mid.mean(1)>top2.mean(1)+12)&(mid.mean(1)>bot2.mean(1)+12)&(mid.max(1)>=140)
+                    for pl,pr,pn in runs(stripe,gap=1):
+                        if pl<=5 and pn>=4 and pr-pl<=144 and pn/(pr-pl)>.85:
+                            progs.append((1-abs(py-y-19)/10,min(1.,(pr-pl)/140)))
+                if not progs:continue
+                ps,prog=max(progs)
+                # A narrow, vertically consistent marker, with two matching flanks.
+                markers=[]
+                for x in range(x0+4,x1-4):
+                    if abs(x-left)<5 or abs(x-right)<5:continue
+                    center=a[y-6:y+7,x].astype(float)
+                    f1=np.median(a[y-3:y+4,x-4:x-2],axis=(0,1));f2=np.median(a[y-3:y+4,x+2:x+4],axis=(0,1))
+                    if np.max(np.abs(f1-f2))>20:continue
+                    delta=np.max(np.abs(np.median(center,axis=0)-(f1+f2)/2))
+                    if delta>=24 and np.max(np.std(center,axis=0))<30:
+                        markers.append((delta-.03*abs(x-(known.fish if known and known.fish is not None else x)),x))
+                if not markers:continue
+                _,fish=max(markers)
+                score=uniform+.25*ps-.015*abs(y-295)
+                candidates.append((score,Reel(left,right,fish,y,prog,.84)))
+        return max(candidates,key=lambda it:it[0])[1] if candidates else None
+
+    def _hinted_geometry(self,rgb,known=None,hint=False):
+        if not (hint or self.reel_hint(rgb)):return None
+        return self._geometry_reel(rgb,known)
+
     def _track_white_without_progress(self,a,gray,bright,prev):
         # The instructional prompt confirms REEL independently. Recover the
         # moving white rectangle and marker even when the progress stripe
@@ -460,11 +521,18 @@ class Vision:
             if pos and conf>=self.threshold and not near_track:
                 return Detection('SHAKE',shake=pos,confidence=conf)
             reel=self.find_reel(rgb,allow_brown=False)
+            if reel is None or reel.fish is None:
+                geometric=self._hinted_geometry(rgb)
+                if geometric is not None:reel=geometric
             overlap=bool(pos and reel and reel.fish is not None and reel.confidence>=.80 and
                          185<=pos[0]<=455 and abs(pos[1]-reel.y)<=13)
             if pos and not overlap and (conf>=self.threshold or reel is None or reel.confidence<.8):
                 return Detection('SHAKE',shake=pos,confidence=conf)
-        else:reel=self.find_reel(rgb,allow_brown=True,colored_grace=120 if reel_active is True else 2,hint=hint)
+        else:
+            reel=self.find_reel(rgb,allow_brown=True,colored_grace=120 if reel_active is True else 2,hint=hint)
+            if (reel is None or reel.fish is None) and hint:
+                geometric=self._hinted_geometry(rgb,self.prev_reel,hint=True)
+                if geometric is not None:reel=geometric
         if reel:
             self.prev_reel=reel;self.reel_misses=0
             return Detection('REEL',reel=reel,confidence=reel.confidence)

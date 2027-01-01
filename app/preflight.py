@@ -19,5 +19,6 @@ def startup():
     else:import pystray
     from vision import Vision
     from dashboard import dashboard
-    verify();Vision().detect(np.zeros((360,640,3),np.uint8),False)
+    from rod_catalog import load
+    load();verify();Vision().detect(np.zeros((360,640,3),np.uint8),False)
     r=tk.Tk();r.withdraw();r.update_idletasks();r.destroy()

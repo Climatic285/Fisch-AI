@@ -5,7 +5,8 @@ from urllib.request import build_opener, ProxyHandler, Request
 from urllib.parse import urlsplit
 from local_client import LocalOnly, strict
 
-RODS=('Steady Rod','Carbon Rod','Rapid Rod','Mythical Rod','Rod of the Depths','Trident Rod','No-Life Rod','Heaven’s Rod')
+from rod_catalog import choices,load
+RODS=choices(load())
 SIZE=18
 
 def bucket(x):
@@ -26,8 +27,8 @@ def summary(coach,uid,outcome,human,rod):
     return dict(id=uuid.uuid4().hex,rod=rod,human=human,win=outcome=='confirmed_success',
                 votes=[int(x>=3)-int(x<=-3) for x in votes])
 
-def validate(d):
-    if type(d)!=dict or set(d)!={'rod','wins','total','model','version'} or d['rod'] not in RODS:raise ValueError()
+def validate(d,allowed=RODS):
+    if type(d)!=dict or set(d)!={'rod','wins','total','model','version'} or d['rod'] not in allowed:raise ValueError()
     if any(type(d[k])!=int for k in ('wins','total','version')) or not 0<=d['wins']<=d['total']<=100000000 or d['version']!=1:raise ValueError()
     v=d['model']
     if type(v)!=list or len(v)!=SIZE or any(type(i)!=int or i not in (-1,0,1) for i in v):raise ValueError()
@@ -39,13 +40,14 @@ def exchange(url,key,rod,payload):
     with opener.open(req,timeout=5) as f:
         raw=f.read(4097)
     if len(raw)>4096:raise ValueError()
-    d=validate(strict(raw))
+    d=validate(strict(raw),(rod,))
     if d['rod']!=rod:raise ValueError()
     return d
 
 class Link:
     def __init__(self,transport=exchange):
         self.transport=transport
+        self.allowed_rods=RODS
         self.generation=0
         self.busy=False
         self.results=queue.Queue()
@@ -64,7 +66,7 @@ class Link:
         url=url.strip().rstrip('/')
         u=urlsplit(url)
         if not (re.fullmatch(r'https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?',url) or url=='http://127.0.0.1:8765') or (u.port is not None and u.port==0):raise ValueError()
-        if rod not in RODS or not re.fullmatch('[a-zA-Z0-9_-]{24,128}',key):raise ValueError()
+        if rod not in self.allowed_rods or not re.fullmatch('[a-zA-Z0-9_-]{24,128}',key):raise ValueError()
         self.config=(url,key,rod,profile)
         self.send,self.use=send,use
         self.status='Csatlakozás…'
