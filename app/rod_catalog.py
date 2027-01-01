@@ -153,6 +153,6 @@ def describe(d,name):
     stats=item['stats']
     parts=[f'{label}: {stats[field]:g}{unit}' for field,label,unit in [('lure','Lure','%'),('luck','Luck','%'),('control','Control',''),('resilience','Resilience','%')] if field in stats]
     details=' · '.join(parts) or 'A wiki-listában csak a név található.'
-    if key(name)==key('Black Fairy Rod'):details+=' · Soul Judgement: kézi speciális művelet; még nincs igazolt képi detektor.'
+    if key(name)==key('Black Fairy Rod'):details+=' · Soul Judgement: kézi Special Action; a REEL követése nem aktiválja automatikusan a képességet.'
     elif item['ability']:details+=' · Wiki szerint külön képesség; automatikus aktiválás nincs igazolva.'
     return details+' · forrás: Fisch Wiki (az aktuális játék eltérhet).'

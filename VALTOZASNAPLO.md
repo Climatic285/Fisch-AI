@@ -1,3 +1,11 @@
+# 1.5.3 Beta – speciális botok alapkövetése
+
+- REEL indulás üres haladáscsík mellett: független felirat, valódi geometria, vékony jelölő és látható üres progresscsík szükséges. A hiányzó haladást továbbra sem használja eredményként.
+- Színes csík szélén lévő marker felismerése. Az eltakaródó feliratot legfeljebb 0,8 mp-ig friss, szigorú csík- és progressgeometriával áthidalja, az átmeneti detektor saját maga nem hosszabbíthatja ezt az időt.
+- Vektorizált geometriai keresés: 45 helyi szintetikus mintán a medián 88,68 → 25,67 ms. A teljes élő pipeline és a fogási arány nem mért.
+- Névtelen, kézi JSON-diagnosztika az utolsó 90 mp számszerű képfelismeréséből. Nincs felvétel, ablakadat vagy automatikus feltöltés.
+- 169 alkalmazás-, 64 integrációs és 12 hosztolási teszt sikeres helyben. A két korábbi videó 433 képkockáján a besorolás, a jelölők és a 3 igazolt siker változatlanok. A Black Fairy Soul Judgement képi mintája és élő vezérlése még nincs igazolva; a speciális művelet kézi. [Mérési jegyzőkönyv](docs/SPECIAL_REEL_VALIDATION.md).
+
 # 1.5.2 Beta – pontosabb horgászat
 
 - REEL: a fehér csík szélére kerülő haljelölő felismerése; a független REEL-jelzés mellett színes csík követése átmenetileg hiányzó haladáscsík esetén is. A hiányzó haladást nem találja ki.

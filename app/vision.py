@@ -17,6 +17,7 @@ class Reel:
     progress: float
     confidence: float
     progress_valid: bool = True  # False when only the active track/marker is visible
+    source: str = "standard"  # finite detector path labels for local diagnostics
     @property
     def center(self): return (self.left + self.right) / 2
 
@@ -76,7 +77,7 @@ class Vision:
         if yolo_path:
             from ultralytics import YOLO
             self.yolo=YOLO(yolo_path)
-        self.prev_reel=None;self.reel_misses=0
+        self.prev_reel=None;self.reel_misses=0;self.reel_anchor_stamp=-1e9
         self.shake_filters=[]
         proto_path=BASE/'shake_prototypes.npz'
         self.prototypes=np.load(proto_path)['prototypes'] if proto_path.exists() else None
@@ -370,7 +371,67 @@ class Vision:
             best.append((score,x))
         return max(best)[1] if best else None
 
-    def _geometry_reel(self,rgb,known=None,allow_no_progress=False):
+    @staticmethod
+    def _blank_progress_track(a,y):
+        """Independent narrow, empty-looking progress trough. Not a progress value.
+
+        New reels can begin before any light fill is present. Require a nearly
+        full-width, shallow dark rectangle with independently contrasted rows
+        above AND below, not arbitrary dark scenery or the control track.
+        """
+        for py in range(y+16,min(351,y+25)):
+            mid=np.median(a[py-1:py+2,248:392],axis=0)
+            above=np.median(a[py-5:py-3,248:392],axis=0)
+            below=np.median(a[py+3:py+5,248:392],axis=0)
+            shade=np.median(mid,axis=0)
+            if shade.mean()>82:continue
+            valid=(np.max(np.abs(mid-shade),axis=1)<=16)&(above.mean(1)-mid.mean(1)>=18)&(below.mean(1)-mid.mean(1)>=18)
+            if any(l<=6 and r>=136 and n>=126 for l,r,n in runs(valid,gap=2)):
+                return True
+        return False
+
+    @staticmethod
+    def _marker_extensions(a,x,y,value):
+        """Two adjacent thin contrast rows on either side of the control strip.
+        A 1–2 px difference between candidate y and actual y is expected.
+        """
+        strengths=[]
+        for rows in (range(y-10,y-5),range(y+6,y+11)):
+            evidence=[]
+            for yy in rows:
+                stripe=a[yy,x-5:x+6];v=stripe[5]
+                first=np.median(stripe[:3],axis=0);second=np.median(stripe[-3:],axis=0)
+                if np.max(np.abs(v-value))>30 or np.max(np.abs(first-second))>26 or np.sum(np.max(np.abs(stripe-v),axis=1)<=18)>5:
+                    evidence.append(0.);continue
+                evidence.append(float(min(np.max(np.abs(v-first)),np.max(np.abs(v-second)))))
+            strength=max(min(one,two) for one,two in zip(evidence,evidence[1:]))
+            if strength<15:return None
+            strengths.append(strength)
+        return sum(strengths)
+
+    @staticmethod
+    def _geometry_edge_marker(a,left,right,y,known=None):
+        """Thin marker overlapping a colored rectangle's border.
+
+        Away from the main fill its two extensions have contrast against
+        BOTH sides; a simple rectangle edge, arrow or broad effect cannot
+        substitute for the fish. No previous fish position is reused.
+        """
+        candidates=[]
+        for x in sorted(set(range(left-4,left+5))|set(range(right-4,right+5))):
+            if not 200<=x<=440:continue
+            mid=a[y-6:y+7,x].astype(float);value=np.median(mid,axis=0)
+            if np.max(np.std(mid,axis=0))>27:continue
+            inward=a[y-4:y+5,x+3:x+6] if x<(left+right)/2 else a[y-4:y+5,x-5:x-2]
+            contrast=float(np.max(np.abs(np.median(inward,axis=(0,1))-value)))
+            if contrast<24:continue
+            strength=Vision._marker_extensions(a,x,y,value)
+            if strength is None:continue
+            distance=abs(x-known.fish) if known and known.fish is not None else 0
+            candidates.append((contrast*.25+strength-.03*distance,x))
+        return max(candidates)[1] if candidates else None
+
+    def _geometry_reel(self,rgb,known=None,allow_no_progress=False,strict=False):
         """Shape/contrast candidate independent of hue; callers require the reel hint.
         Track and progress locations are still the established 640x360 layout.
         """
@@ -409,27 +470,39 @@ class Vision:
                     for pl,pr,pn in runs(stripe,gap=1):
                         if pl<=5 and pn>=4 and pr-pl<=144 and pn/(pr-pl)>.85:
                             progs.append((1-abs(py-y-19)/10,min(1.,(pr-pl)/140)))
-                if not progs and not (known is not None and allow_no_progress and abs(y-known.y)<=6):continue
-                ps,prog=max(progs) if progs else (0.,known.progress)
+                # A known reel may retain geometry while its progress is
+                # occluded; an initial reel needs the independent hint plus
+                # a visibly empty trough. Neither creates a fake progress.
+                empty=not progs and allow_no_progress and self._blank_progress_track(a,y)
+                if not progs and not (empty or (known is not None and allow_no_progress and abs(y-known.y)<=6)):continue
+                if strict and (not progs or known is None or abs(y-known.y)>6):continue
+                ps,prog=max(progs) if progs else (0.,known.progress if known is not None else 0.)
                 # A narrow, vertically consistent marker, with two matching flanks.
                 markers=[]
-                for x in range(x0+4,x1-4):
-                    if abs(x-left)<5 or abs(x-right)<5:continue
-                    center=a[y-6:y+7,x].astype(float)
-                    f1=np.median(a[y-3:y+4,x-4:x-2],axis=(0,1));f2=np.median(a[y-3:y+4,x+2:x+4],axis=(0,1))
-                    if np.max(np.abs(f1-f2))>20:continue
-                    delta=np.max(np.abs(np.median(center,axis=0)-(f1+f2)/2))
-                    if delta>=24 and np.max(np.std(center,axis=0))<30:
-                        markers.append((delta-.03*abs(x-(known.fish if known and known.fish is not None else x)),x))
-                if not markers:continue
-                _,fish=max(markers)
+                # Vectorized scan: one median/variance calculation for all
+                # columns, then expensive extension checks only for candidates.
+                xs=np.arange(x0+4,x1-4)
+                center=a[y-6:y+7,xs,:].astype(float)
+                value=np.median(center,axis=0)
+                f1=np.median(np.concatenate((a[y-3:y+4,xs-4,:],a[y-3:y+4,xs-3,:]),axis=0),axis=0)
+                f2=np.median(np.concatenate((a[y-3:y+4,xs+2,:],a[y-3:y+4,xs+3,:]),axis=0),axis=0)
+                delta=np.max(np.abs(value-(f1+f2)/2),axis=1)
+                good=(np.abs(xs-left)>=5)&(np.abs(xs-right)>=5)&(np.max(np.abs(f1-f2),axis=1)<=20)&(delta>=24)&(np.max(np.std(center,axis=0),axis=1)<30)
+                for i in np.flatnonzero(good):
+                    x=int(xs[i])
+                    if (strict or empty) and self._marker_extensions(a,x,y,value[i]) is None:continue
+                    markers.append((float(delta[i])-.03*abs(x-(known.fish if known and known.fish is not None else x)),x))
+                fish=max(markers)[1] if markers else self._geometry_edge_marker(a,left,right,y,known)
+                if fish is None:continue
                 score=uniform+.25*ps-.015*abs(y-295)
-                candidates.append((score,Reel(left,right,fish,y,prog,.84 if progs else .77,bool(progs))))
+                quality=.84 if progs else (.82 if empty else .77)
+                source='recent_geometry' if strict else ('geometry' if progs else ('empty_track' if empty else 'hint_track'))
+                candidates.append((score,Reel(left,right,fish,y,prog,quality,bool(progs),source)))
         return max(candidates,key=lambda it:it[0])[1] if candidates else None
 
     def _hinted_geometry(self,rgb,known=None,hint=False):
         if not (hint or self.reel_hint(rgb)):return None
-        return self._geometry_reel(rgb,known,allow_no_progress=known is not None)
+        return self._geometry_reel(rgb,known,allow_no_progress=True)
 
     def _track_white_without_progress(self,a,gray,bright,prev):
         # The instructional prompt confirms REEL independently. Recover the
@@ -458,7 +531,7 @@ class Vision:
             if contrast>24 and np.std(v)<36:search.append((contrast,x))
         fish=max(search)[1] if search else None
         if fish is None:fish=self._white_edge_marker(a,gray,left,right,y,prev)
-        return Reel(left,right,fish,y,prev.progress,.78 if fish is not None else .52,False)
+        return Reel(left,right,fish,y,prev.progress,.78 if fish is not None else .52,False,'hint_track')
 
     def _track_colored_reel(self,a,gray,bright,prev,allow_no_progress=False):
         red,green,blue=a[:,:,0],a[:,:,1],a[:,:,2]
@@ -510,7 +583,7 @@ class Vision:
                 distance=abs(x-(prev.fish if prev.fish is not None else x))
                 markers.append((contrast+.18*(color[2]-color[0])-.06*distance,x))
         fish=max(markers)[1] if markers else None
-        return Reel(left,right,fish,y,prog,.78 if fish is not None else .52,valid)
+        return Reel(left,right,fish,y,prog,.78 if fish is not None else .52,valid,'warm_track')
 
     def _yolo_shake(self,rgb):
         if self.yolo is not None:
@@ -526,8 +599,18 @@ class Vision:
         rgb=normalize(rgb)
         early=stamp is not None and reel_active is False and self.prev_reel is not None and 0<=stamp-getattr(self,'white_stamp',-100)<=.45
         if early:reel_active=True
+        self.provisional_reel=early
         hint=self.reel_hint(rgb) if reel_active is True else False
+        # A special effect can cover the instruction text. Only a recent
+        # independently verified reel may use the strict shape+progress
+        # fallback; that fallback cannot refresh its own anchor.
+        self.allow_recent_geometry=bool(reel_active is True and stamp is not None and 0<=stamp-self.reel_anchor_stamp<=.80)
+        self.recent_geometry_used=False
         d=self._detect_state(rgb,reel_active,hint)
+        if stamp is not None:
+            if not self.recent_geometry_used and d.reel and d.reel.fish is not None and d.reel.confidence>=.80:
+                self.reel_anchor_stamp=stamp
+            elif reel_active is False and d.kind!='REEL':self.reel_anchor_stamp=-1e9
         d.reel_visible=d.kind=='REEL' or hint
         if stamp is not None and not early and reel_active is False and d.reel and d.reel.confidence>=.8:self.white_stamp=stamp
         if not d.reel_visible and d.kind=='WAIT':d.idle_visible=self.idle_hotbar(rgb)
@@ -562,9 +645,16 @@ class Vision:
                 return Detection('SHAKE',shake=pos,confidence=conf)
         else:
             reel=self.find_reel(rgb,allow_brown=True,colored_grace=120 if reel_active is True else 2,hint=hint)
-            if (reel is None or reel.fish is None) and hint:
+            # A zero-fill acquisition remains provisional until the
+            # controller's 3-frame confirmation. A lower-confidence warm or
+            # white continuation must re-prove the empty trough in this phase.
+            provisional=getattr(self,'provisional_reel',False) and reel is not None and not reel.progress_valid and reel.confidence<.80
+            if (reel is None or reel.fish is None or provisional) and hint:
                 geometric=self._hinted_geometry(rgb,self.prev_reel,hint=True)
-                if geometric is not None:reel=geometric
+                if geometric is not None and (not provisional or geometric.confidence>=reel.confidence):reel=geometric
+            elif (reel is None or reel.fish is None) and getattr(self,'allow_recent_geometry',False) and self.prev_reel is not None:
+                geometric=self._geometry_reel(rgb,self.prev_reel,allow_no_progress=False,strict=True)
+                if geometric is not None:reel=geometric;self.recent_geometry_used=True
         if reel:
             self.prev_reel=reel;self.reel_misses=0
             return Detection('REEL',reel=reel,confidence=reel.confidence)

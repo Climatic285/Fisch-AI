@@ -10,6 +10,7 @@ from tray_bridge import TrayBridge
 from version import VERSION
 import rod_catalog,updater,auto_update
 from safety import Camera,Watch,shutdown
+from diagnostics import DetectionTrace
 from pathlib import Path
 from start_gate import StartGate
 from roblox_windows import Win32Windows, is_player, choose_window, choose_monitor, basename
@@ -38,7 +39,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         except Exception:pass
         u=ctypes.windll.user32;cap=None;resolver=Win32Windows()
         with mss.mss() as inventory:monitors=inventory.monitors
-    watch=Watch(resolver.key if mac and not demo else lambda k:bool(u.GetAsyncKeyState(k)&0x8000));camera=Camera(model)
+    watch=Watch(resolver.key if mac and not demo else lambda k:bool(u.GetAsyncKeyState(k)&0x8000));camera=Camera(model);trace=DetectionTrace()
     learner=Learner(persist=not demo,enabled=not demo)
     profile_file=learner.path.parent/'neural_profile.txt'
     initial_profile='Alapértelmezett'
@@ -344,8 +345,13 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     def diagnostic():
         from tkinter import filedialog
         f=filedialog.asksaveasfilename(defaultextension='.json')
-        if f:write_json(Path(f),dict(version=VERSION,counts=learner.summary(),samples=coach.real_total,training=coach.trainings))
-    button(data,'Névtelen diagnosztika mentése',diagnostic).pack(anchor='w',padx=14)
+        if f:
+            try:
+                write_json(Path(f),dict(version=VERSION,counts=learner.summary(),samples=coach.real_total,training=coach.trainings,trace=trace.export()))
+                data_status.set('Diagnosztika mentve: az utolsó 90 mp képi mérőszámai. Nincs kép vagy fiókadat.')
+            except OSError as e:data_status.set('Nem sikerült a mentés: '+str(e))
+    button(data,'Névtelen diagnosztika mentése (JSON)',diagnostic).pack(anchor='w',padx=14)
+    label(data,'Az utolsó 90 mp felismerési adatai. Csak helyi, kézi mentés; nincs képernyőkép vagy fiókadat.',9,SUB,wraplength=620).pack(anchor='w',padx=14,pady=(4,8))
     # Settings page
     settings=pages['settings'];sbox=card(settings,'Játékvezérlés');controls=frame(sbox);controls.pack(fill='x',padx=18,pady=(0,10));check(controls,'Automatikus horgászat (egér + SHAKE Enter)',enabled).pack(anchor='w',pady=3);check(controls,'Automatikus billentyűvezérlés (WASD és ugrás)',keys_enabled).pack(anchor='w',pady=3);check(controls,'Automatikus bedobás (F8 mód)',autocast).pack(anchor='w',pady=3);sr=frame(controls);sr.pack(fill='x',pady=(5,2));label(sr,'SHAKE mód:',10,SUB).pack(side='left');ttk.Combobox(sr,textvariable=shake_method,values=['UI Navigation (Enter)','Egér (régi mód)'],state='readonly',width=23).pack(side='left',padx=8);label(controls,'Roblox Settings: UI Navigation Toggle = On. Enter csak kék körvonalnál.',9,TEAL,wraplength=650,justify='left').pack(anchor='w',pady=(0,4));rr=frame(controls);rr.pack(fill='x',pady=12);label(rr,'Monitor:',10,SUB).pack(side='left');ttk.Combobox(rr,textvariable=monitor_var,values=['Auto']+list(map(str,range(1,len(monitors)))),width=6,state='readonly').pack(side='left',padx=8);label(rr,'Bedobás (mp):',10,SUB).pack(side='left',padx=(14,4));ttk.Spinbox(rr,from_=.15,to=3.,increment=.05,textvariable=duration,width=7).pack(side='left');wr=frame(controls);wr.pack(fill='x',pady=(0,6));label(wr,'Roblox ablak:',10,SUB).pack(side='left');window_box=ttk.Combobox(wr,textvariable=window_var,values=['Automatikus Roblox-keresés'],state='readonly',width=38);window_box.pack(side='left',fill='x',expand=True,padx=8);button(wr,'Frissítés',lambda:refresh_windows()).pack(side='right');label(controls,'',10,TEAL,textvariable=window_status,wraplength=650,justify='left').pack(anchor='w',pady=(2,6));label(controls,'A Roblox legyen maximalizálva, 16:9 képarányban. Az Auto monitor a Roblox ablakához igazodik. Először teszteld a felismerést egérmozgás nélkül.',10,WARN,wraplength=650,justify='left').pack(anchor='w',pady=(3,10))
     ai=card(settings,'Helyi AI (opcionális)');label(ai,'Ollama modell neve',10,SUB).pack(anchor='w',padx=18);tk.Entry(ai,textvariable=ollama_model,bg=PANEL2,fg=TEXT,insertbackground=TEAL,relief='flat',font=('Segoe UI',11)).pack(fill='x',padx=18,pady=8,ipady=8);label(ai,'Csak a helyi gépen futó Ollama szolgáltatást használja. Az offline értelmezéshez nem kell modell vagy internet.',10,SUB,wraplength=620,justify='left').pack(anchor='w',padx=18,pady=(0,16))
@@ -706,6 +712,10 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         if gate.kind=='prompt':gate.cancel();pending_io=None
         if armed:armed=False;plan_state.set('A beállítás megváltozott. Ellenőrizd újra a tervet.');update_start_buttons()
     for setting in (window_var,monitor_var,enabled,keys_enabled,shake_method,duration):setting.trace_add('write',approval_changed)
+    def new_trace(mode):
+        # Only a standardized public catalog name, never a custom profile name.
+        name=next((v for v in rod_catalog.choices(catalog) if rod_catalog.key(v)==rod_catalog.key(coach.profile)),None)
+        trace.begin(mode,name)
     def start_prompt(target=None):
         nonlocal activity,io,runner,armed,pending_io
         if activity=='PROMPT':stop('Prompt megszakítva.');return
@@ -718,7 +728,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         if not demo and (watch.block or version!=watch.generation):stop("Indítás megszakítva.");return
         if not io.focused():watch.io=None;status.set('Szünet');description.set(io.focus_reason());return
         if approval(io.target)!=binding:stop('Megváltozott a cél vagy a terv. Új jóváhagyás szükséges.');return
-        armed=False;runner=PromptRunner(io,lambda:make_controller(io,hold,True),log);activity='PROMPT';runner.start(prepared,time.monotonic());status.set('Prompt fut');description.set('A jóváhagyott lépések végrehajtása.');plan_state.set('Prompt fut...');update_start_buttons();hide_window() if hide_after_start.get() and not demo else None
+        armed=False;runner=PromptRunner(io,lambda:make_controller(io,hold,True),log);activity='PROMPT';new_trace(activity);runner.start(prepared,time.monotonic());status.set('Prompt fut');description.set('A jóváhagyott lépések végrehajtása.');plan_state.set('Prompt fut...');update_start_buttons();hide_window() if hide_after_start.get() and not demo else None
     def start_fishing(target=None):
         nonlocal activity,io,control,armed,pending_io
         gate.cancel();pending_io=None;update_start_buttons()
@@ -729,7 +739,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         watch.io=io
         if not demo and (watch.block or version!=watch.generation):stop("Indítás megszakítva.");return
         if not io.focused():watch.io=None;status.set('Szünet');description.set(io.focus_reason());return
-        armed=False;control=make_controller(io,hold,autocast.get());activity='FISH';status.set('Horgászat' if enabled.get() and not demo else 'Felismerési teszt');description.set('Figyeli a SHAKE és REEL állapotokat.');log('Horgászati mód elindítva.');update_start_buttons();hide_window() if hide_after_start.get() and not demo else None
+        armed=False;control=make_controller(io,hold,autocast.get());activity='FISH';new_trace(activity);status.set('Horgászat' if enabled.get() and not demo else 'Felismerési teszt');description.set('Figyeli a SHAKE és REEL állapotokat.');log('Horgászati mód elindítva.');update_start_buttons();hide_window() if hide_after_start.get() and not demo else None
     def start_observing(target=None):
         nonlocal activity,io,control,armed,pending_io
         if activity=='OBSERVE':stop('F6 — megfigyelés vége.');return
@@ -742,7 +752,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         watch.io=io
         if not demo and (watch.block or version!=watch.generation):stop("Indítás megszakítva.");return
         if not io.focused():watch.io=None;status.set('Szünet');description.set(io.focus_reason());update_start_buttons();return
-        learner.enabled=learning_enabled.get();armed=False;control=Controller(io,hold,auto_cast=False,learner=learner,on_status=log,coach=coach,observe_only=True);activity='OBSERVE'
+        learner.enabled=learning_enabled.get();armed=False;control=Controller(io,hold,auto_cast=False,learner=learner,on_status=log,coach=coach,observe_only=True);activity='OBSERVE';new_trace(activity)
         status.set('Tanulok tőled');description.set('Horgássz kézzel. A program nem küld egér- vagy billentyűparancsokat. F9: leállítás.')
         log('Megfigyelés indult: '+coach.profile+'; kizárólag képi adatok és bal egérgomb.');update_start_buttons();refresh_neural();hide_window() if hide_after_start.get() and not demo else None
     def update_start_buttons():
@@ -809,6 +819,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         if getattr(io,'frame_gap_active',False):
             io.frame_gap_active=False;log('REEL: friss kép érkezett; a követés folytatódik.')
         io.stamp=stamp;io.frame=view;io.sampled_action=action
+        trace.add(stamp,d,c.phase if c else 'READY')
         return d
     def demo_handler(event):
         if event.keysym=='F6':start_observing()

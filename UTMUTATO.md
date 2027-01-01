@@ -1,4 +1,4 @@
-# Fisch AI 1.5.2 Beta • Gyors útmutató
+# Fisch AI 1.5.3 Beta • Gyors útmutató
 
 A Windows x64 telepítő és a chiphez illő Mac alkalmazás a [kiadások](https://github.com/Climatic285/Fisch-AI/releases) oldalán található. A helyi összeállításról a [Windows útmutató](BUILD.md) és a [Mac útmutató](MAC.md) szól. A korábbi példányt ne futtasd párhuzamosan. A mentések első megnyitása előtt zárt alkalmazás mellett másold külön helyre a teljes adatkönyvtárat: Windows: `%LOCALAPPDATA%\FischAI`; Mac: `~/Library/Application Support/FischAI`. A régi verzió nem feltétlenül érti az új NPZ-formátumot.
 
@@ -27,11 +27,11 @@ A fogáslistában jelölj ki egy lezárt eseményt. F10 veszteséget, F11 sikert
 
 Próbáld ki az „Ugorj kétszer” vagy „Balra 1,5 mp” szöveget. A lépések, a cél és a jogosultságok ellenőrzése után külön hagyd jóvá a tervet. A taktikakereső internetet használ. Ellenőrizd a kimenő kérdést, ne adj meg személyes adatot. A hivatkozások helyességét nyisd meg és ellenőrizd külön. Az Ollama opcionális helyi szolgáltatás. A találatok nem indítanak műveletet. Megszakításkor egy már elküldött kérés még futhat a hálózati időkorlátig.
 
-A megosztható diagnosztika csak verziót és számlálókat tartalmaz. A normál session.log ezzel szemben ablakadatokat is tartalmazhat. A videós CSV-t a BUILD.md szerint készítheted el. A képi felismerés tévedhet, különösen takarás, más képarány vagy megváltozott játékfelület esetén.
+Hiba után állítsd le az AI-t, de ne indíts új munkamenetet. A Beállítások haladó részén, az Adatkezelés / közösség → Névtelen diagnosztika mentése (JSON) gombbal mentsd el az utolsó legfeljebb 90 mp felismerési adatait. A fájl csak verziót, számlálókat, ismert katalógusbeli botnevet, relatív időt és képi mérőszámokat tartalmaz; képernyőkép, név, ablakadat és billentyűnapló nélkül. A mentés kézi; a közösségi szerver nem kapja meg. A normál session.log ezzel szemben ablakadatokat is tartalmazhat. A videós CSV-t a BUILD.md szerint készítheted el. A képi felismerés tévedhet, különösen takarás, más képarány vagy megváltozott játékfelület esetén.
 
 ## Közösségi tanulás
 
-A fogások megosztása és a közös modell használata külön, alapból kikapcsolt lehetőség. A [közösségi útmutató](KOZOSSEG.md) bemutatja a helyi szervert, a kulcskezelést és a közös szerver üzembe helyezésének feltételeit. Jelenleg nincs üzemelő nyilvános szerver.
+A fogások megosztása és a közös modell használata külön, alapból kikapcsolt lehetőség. A [közösségi útmutató](KOZOSSEG.md) bemutatja a helyi szervert, a kulcskezelést és a közös szerver üzembe helyezésének feltételeit. Zárt, meghívásos központi HTTPS-próba működik; a nyilvános belépés nem elérhető.
 
 
 ## Program- és wiki-frissítések

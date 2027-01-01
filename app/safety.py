@@ -72,7 +72,7 @@ class Camera:
                 if not req:self.done.wait(.03);continue
                 io,active,observe=req
                 try:
-                    if last is not io:self.model.prev_reel=None;self.model.reel_misses=0;last=io
+                    if last is not io:self.model.prev_reel=None;self.model.reel_misses=0;self.model.reel_anchor_stamp=-1e9;last=io
                     if not io.focused():raise ValueError('A játékablak megváltozott.')
                     view=io.view();stamp=time.monotonic();img=cap.grab(view.box())
                     button=io.key(1) if observe and io.focused() else None
