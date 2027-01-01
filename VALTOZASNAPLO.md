@@ -1,3 +1,11 @@
+# 1.5.4 Beta – gyorsabb felismerés és rövid REEL
+
+- Három megbízható, egyező geometriájú kép továbbra is szükséges. Egyetlen rövid, önálló REEL-jellel alátámasztott kiesés (legfeljebb 0,24 mp) nem törli a jelöltet; nincs elavult bemenet, a SHAKE/eszköztár és a hosszabb kiesés törli.
+- A megerősítés előtti mérhető haladást és geometriát megőrzi a gyors fogásokhoz, de nem képez belőlük visszamenőleges vezérlési mintát. Az eredményhez továbbra is friss vizuális bizonyíték és végállapot szükséges; 86% nem siker.
+- Független felirat mellett, megerősített markerrel és szigorú geometriával 16–225 px széles kontrollcsíkot teszteltünk mesterséges képeken. Nincs igazolás minden élő bot mechanikájára.
+- Régióalapú fényességvizsgálat, gyorsítótárazott progress-sáv, vektorizált marker- és eszköztárkeresés. 199 korábbi REEL-képen a fő detektor medián 31,65 → 1,78 ms, azonos kimenettel. Nem teljes játékkésés-mérés.
+- 190 alkalmazás-, 64 integrációs és 12 hosztolási teszt helyben sikeres. A két korábbi videó 433 képén egyező besorolás, fázis, marker és fogásösszesítés. [Mérés és korlátok](docs/FAST_REEL_VALIDATION.md). Windows/macOS build folyamatban a közzétételkor; élő játék és különleges botképességek továbbra is ellenőrizetlenek.
+
 # 1.5.3 Beta – speciális botok alapkövetése
 
 - REEL indulás üres haladáscsík mellett: független felirat, valódi geometria, vékony jelölő és látható üres progresscsík szükséges. A hiányzó haladást továbbra sem használja eredményként.

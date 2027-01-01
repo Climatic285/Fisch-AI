@@ -1,4 +1,4 @@
-# Fisch AI 1.5.3 Beta • Gyors útmutató
+# Fisch AI 1.5.4 Beta • Gyors útmutató
 
 A Windows x64 telepítő és a chiphez illő Mac alkalmazás a [kiadások](https://github.com/Climatic285/Fisch-AI/releases) oldalán található. A helyi összeállításról a [Windows útmutató](BUILD.md) és a [Mac útmutató](MAC.md) szól. A korábbi példányt ne futtasd párhuzamosan. A mentések első megnyitása előtt zárt alkalmazás mellett másold külön helyre a teljes adatkönyvtárat: Windows: `%LOCALAPPDATA%\FischAI`; Mac: `~/Library/Application Support/FischAI`. A régi verzió nem feltétlenül érti az új NPZ-formátumot.
 

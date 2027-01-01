@@ -219,16 +219,31 @@ class Controller:
         if self.coach:context=self.coach.profile+' / '+context
         self.policy=self.learner.select(context) if self.learner is not None else DEFAULT
         self.episode=Episode(self.mode,width,self.policy,t);self.episode.context=context;self.attempt_started=True;self.on_status('REEL: horgászcsík megerősítve.')
-    def _confirm(self,r,t):
+    def _candidate_gap(self,t,visible,contradiction=False):
+        """One short, independently supported dropout is not a new bite.
+
+        Missing frames never count, refresh the last sample, or issue input.
+        A real SHAKE/hotbar or a longer gap invalidates the candidate.
+        """
+        c=self.reel_candidate
+        if (c and visible and not contradiction and 0<=t-c['last']<=.24
+                and t-c['start']<=.65 and c['misses']==0):
+            c['misses']=1;return
+        self.reel_candidate=None
+    def _confirm(self,r,t,visible=False):
         if not self.confirm_reel:return True
-        continuation=self.reel_candidate and t-self.reel_candidate['last']<=.45 and r.progress_valid
-        if r.fish is None or r.confidence<(.76 if continuation else .80):
-            self.reel_candidate=None;return False
         width=r.right-r.left;c=self.reel_candidate
-        if c and t-c['last']<=.80 and abs(r.y-c['y'])<=6 and abs(width-c['width'])<=max(12,c['width']*.28):
-            c['count']+=1;c['last']=t;c['y']=r.y;c['width']=width
+        matching=bool(c and 0<t-c['last']<=.45 and t-c['start']<=.65 and abs(r.y-c['y'])<=6
+                      and abs(width-c['width'])<=max(12,c['width']*.28))
+        if not matching:self.reel_candidate=None
+        # A weak frame can continue only the SAME recent track, and only
+        # with actual progress. Never borrow confidence from another shape.
+        if r.fish is None or r.confidence<(.76 if matching and r.progress_valid else .80):
+            self._candidate_gap(t,visible);return False
+        if matching:
+            c['count']+=1;c['last']=t;c['y']=r.y;c['width']=width;c['misses']=0;c['samples'].append((t,r));c['samples']=c['samples'][-6:]
         else:
-            c={'start':t,'last':t,'count':1,'y':r.y,'width':width};self.reel_candidate=c
+            c={'start':t,'last':t,'count':1,'y':r.y,'width':width,'misses':0,'samples':[(t,r)]};self.reel_candidate=c
         return c['count']>=3 and t-c['start']>=.07
     def _committed(self):
         if not self.confirm_reel:return True
@@ -295,8 +310,19 @@ class Controller:
             if self.phase!='REEL':
                 if not self.attempt_started:self.attempt_started=True;self.attempt_start=t
                 if self.phase!='BITE':self.phase='BITE';self.since=t
-                if not self._confirm(r,t):self.io.release();return
+                if not self._confirm(r,t,d.reel_visible):self.io.release();return
+                # Early reliable observations belong to the same catch. Keep
+                # their measured progress/geometry after confirmation, without
+                # retroactively training a synthetic mouse action.
+                preliminary=list(self.reel_candidate['samples'][:-1]) if self.reel_candidate else []
                 self._start_reel(r,t)
+                if preliminary:
+                    self.episode.start=preliminary[0][0]
+                    for seen,sample in preliminary:
+                        self.episode.observe(sample,seen)
+                        if sample.progress_valid:
+                            self.reel_progress_min=min(self.reel_progress_min,sample.progress)
+                            self.progress=max(self.progress,sample.progress)
             self.last_reel=t; self.last_reel_presence=t; self.idle_since=None; self.idle_frames=0
             if r.progress_valid:self.progress=max(self.progress,r.progress)
             self.episode.observe(r,t)
@@ -352,7 +378,9 @@ class Controller:
             self.neural_action=action
             self.last_center=r.center; self.last_fish=r.fish; self.last_t=t
             return
-        self.reel_candidate=None
+        if self.phase!='REEL':
+            self._candidate_gap(t,d.kind=='WAIT' and d.reel_visible,d.kind=='SHAKE' or d.idle_visible)
+        else:self.reel_candidate=None
         if self.phase=='REEL':
             self._control_gap(t)
             confirmed=self._committed()

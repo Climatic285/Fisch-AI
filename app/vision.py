@@ -144,14 +144,16 @@ class Vision:
         # Nine inventory slots have evenly spaced, sustained vertical outlines.
         # This is corroborating UI evidence, never evidence of a caught fish.
         g=grayscale(rgb[315:360,185:456])
+        # All 24 candidate slot layouts use the same local edge map.
+        # Batch them without prescribing an inventory size or reducing evidence.
+        layouts=np.rint(np.array([318.,320.,322.])[None,:,None]-185+
+                        (np.arange(10)-4.5)[None,None,:]*np.arange(20.,28.)[:,None,None]).astype(int).reshape(-1,10)
         for y in range(0,37,3):
             edges=np.percentile(np.abs(np.diff(g[y:y+9],axis=1)),40,axis=0)
-            for width in (20.,21.,22.,23.,24.,25.,26.,27.):
-                for center in (318.,320.,322.):
-                    xs=np.rint(center-185+(np.arange(10)-4.5)*width).astype(int)
-                    if xs[0]<2 or xs[-1]>=len(edges)-2:continue
-                    vals=np.max(edges[xs[:,None]+np.arange(-2,3)[None,:]],axis=1)
-                    if (vals>=15).sum()>=8 and vals[0]>=12 and vals[-1]>=12:return True
+            xs=layouts[(layouts[:,0]>=2)&(layouts[:,-1]<len(edges)-2)]
+            if not len(xs):continue
+            vals=np.max(edges[xs[:,:,None]+np.arange(-2,3)[None,None,:]],axis=2)
+            if np.any(((vals>=15).sum(1)>=8)&(vals[:,0]>=12)&(vals[:,-1]>=12)):return True
         return False
 
     @staticmethod
@@ -290,10 +292,25 @@ class Vision:
 
     def find_reel(self,rgb,allow_brown=True,colored_grace=2,hint=False):
         a=rgb.astype(np.int16); gray=grayscale(rgb)
-        bright=(a.min(2)>185)&((a.max(2)-a.min(2))<35)
+        # Every standard/warm/white progress lookup is inside this fixed
+        # reference region. Avoid reducing RGB over the whole scene; keep
+        # full coordinates and exactly the same per-pixel bright predicate.
+        region=a[260:356,180:460];red,green,blue=region[:,:,0],region[:,:,1],region[:,:,2]
+        lo=np.minimum(np.minimum(red,green),blue);hi=np.maximum(np.maximum(red,green),blue)
+        bright=np.zeros(a.shape[:2],dtype=bool);bright[260:356,180:460]=(lo>185)&(hi-lo<35)
         # Full-track geometry from the supplied video. Search around nominal Y.
         x0,x1=190,451
-        candidates=[]
+        candidates=[];progress_cache={}
+        def progress_at(py):
+            if py not in progress_cache:
+                best=0.
+                for p0,p1,pn in runs(bright[py-1:py+2,248:392].mean(0)>.66,gap=1):
+                    if p0<=5 and p1>=4 and p1-p0<=144:
+                        above=bright[max(0,py-5):py-3,248+p0:248+p1].mean()
+                        below=bright[py+3:py+5,248+p0:248+p1].mean()
+                        if max(above,below)<.55:best=max(best,(p1-p0)/140)
+                progress_cache[py]=best
+            return progress_cache[py]
         for y in range(280,311):
             col=bright[y-3:y+4,x0:x1].mean(0)>.69
             for l,r,n in runs(col,gap=12):
@@ -307,13 +324,8 @@ class Vision:
                 # Thin progress bar anchored near screen center, about 19px below.
                 prog=0.; progress_y=None
                 for py in range(y+16,y+25):
-                    for p0,p1,pn in runs(bright[py-1:py+2,248:392].mean(0)>.66,gap=1):
-                        if p0<=5 and p1>=4 and p1-p0<=144:
-                            # Require a narrow bright horizontal stripe, not another large white shape.
-                            above=bright[max(0,py-5):py-3,248+p0:248+p1].mean()
-                            below=bright[py+3:py+5,248+p0:248+p1].mean()
-                            if max(above,below)<.55 and (p1-p0)/140>prog:
-                                prog=min(1.,(p1-p0)/140); progress_y=py
+                    value=progress_at(py)
+                    if value>prog:prog=min(1.,value);progress_y=py
                 if progress_y is None: continue
                 # Prefer center of the original control bar (roughly y=295).
                 score=center+.20*(1-min(1,abs((progress_y-y)-19)/8))+.05*(1-min(1,abs(y-295)/15))
@@ -329,21 +341,26 @@ class Vision:
             return None
         _,left,right,y,prog=max(candidates)
         # Fish marker is a thin dark line extending through the white area.
-        row=gray[y-4:y+5].mean(0)
-        search=[]
-        for x in range(left+4,right-4):
-            v=gray[y-6:y+7,x]
-            side=(row[x-4:x-2].mean()+row[x+2:x+4].mean())/2
-            contrast=side-float(v.mean())
-            if contrast>24 and np.std(v)<36:
-                search.append((contrast,x))
-        fish=max(search)[1] if search else None
+        fish=self._white_interior_marker(gray,left,right,y)
+        interior=fish is not None
         # The fish line can overlap the left/right boundary by a few pixels.
         # The interior search intentionally excludes that region; recover it
         # from a thin, dark vertical line extending beyond BOTH bar edges.
         if fish is None and allow_brown and self.prev_reel is not None:
             fish=self._white_edge_marker(a,gray,left,right,y,self.prev_reel)
-        return Reel(left,right,fish,y,prog,.90 if search else (.82 if fish is not None else .62))
+        return Reel(left,right,fish,y,prog,.90 if interior else (.82 if fish is not None else .62))
+
+    @staticmethod
+    def _white_interior_marker(gray,left,right,y):
+        # The same per-column contrast and vertical variance, in one batch.
+        xs=np.arange(left+4,right-4)
+        if not len(xs):return None
+        row=gray[y-4:y+5].mean(0);v=gray[y-6:y+7,xs]
+        side=((row[xs-4]+row[xs-3])*.5+(row[xs+2]+row[xs+3])*.5)*.5
+        contrast=side-v.mean(0)
+        good=np.flatnonzero((contrast>24)&(v.std(0)<36))
+        if not len(good):return None
+        return int(max((float(contrast[i]),int(xs[i])) for i in good)[1])
 
     @staticmethod
     def _white_edge_marker(a,gray,left,right,y,prev):
@@ -447,15 +464,18 @@ class Vision:
             bg=np.median(dark[np.max(np.abs(dark//8-dominant),axis=1)<=1],axis=0)
             diff=np.max(np.abs(line-bg),axis=1)
             for l,r,n in runs(diff>=26,gap=8):
-                w=r-l
-                if not 30<=w<=215 or n/w<.82:continue
+                w=r-l;extreme=not 30<=w<=215
+                # The hint-confirmed geometry path can handle very narrow or
+                # nearly full-width control bars. Keep the standard detector
+                # unchanged and demand stronger marker/rectangle evidence.
+                if not 16<=w<=225 or n/w<(.9 if extreme else .82):continue
                 if known and not .75*(known.right-known.left)<=w<=1.28*(known.right-known.left):continue
                 left,right=l+x0,r+x0
                 rect=a[y-3:y+4,left:right];fill=np.median(rect,axis=(0,1))
                 if np.max(np.abs(fill-bg))<26:continue
                 uniform=(np.max(np.abs(rect-fill),axis=2)<23).mean()
                 outside=np.concatenate((line[:max(0,l-3)],line[min(len(line),r+3):]),axis=0)
-                if len(outside)<18 or uniform<.72 or (np.max(np.abs(outside-bg),axis=1)<24).mean()<.70:continue
+                if len(outside)<18 or uniform<(.80 if extreme else .72) or (np.max(np.abs(outside-bg),axis=1)<24).mean()<.70:continue
                 # A shallow rectangular fill has horizontal edges above and below.
                 top=np.median(a[y-11:y-8,left:right],axis=(0,1));bottom=np.median(a[y+9:y+12,left:right],axis=(0,1))
                 if min(np.max(np.abs(top-fill)),np.max(np.abs(bottom-fill)))<15:continue
@@ -490,7 +510,7 @@ class Vision:
                 good=(np.abs(xs-left)>=5)&(np.abs(xs-right)>=5)&(np.max(np.abs(f1-f2),axis=1)<=20)&(delta>=24)&(np.max(np.std(center,axis=0),axis=1)<30)
                 for i in np.flatnonzero(good):
                     x=int(xs[i])
-                    if (strict or empty) and self._marker_extensions(a,x,y,value[i]) is None:continue
+                    if (strict or empty or extreme) and self._marker_extensions(a,x,y,value[i]) is None:continue
                     markers.append((float(delta[i])-.03*abs(x-(known.fish if known and known.fish is not None else x)),x))
                 fish=max(markers)[1] if markers else self._geometry_edge_marker(a,left,right,y,known)
                 if fish is None:continue
@@ -524,12 +544,7 @@ class Vision:
                 score=float(rect.mean())-.4*abs(w-old_width)/old_width-.012*abs(y-prev.y)
                 opts.append((score,l,r,y))
         if not opts:return None
-        _,left,right,y=max(opts);row=gray[y-4:y+5].mean(0);search=[]
-        for x in range(left+4,right-4):
-            v=gray[y-6:y+7,x];side=(row[x-4:x-2].mean()+row[x+2:x+4].mean())/2
-            contrast=side-float(v.mean())
-            if contrast>24 and np.std(v)<36:search.append((contrast,x))
-        fish=max(search)[1] if search else None
+        _,left,right,y=max(opts);fish=self._white_interior_marker(gray,left,right,y)
         if fish is None:fish=self._white_edge_marker(a,gray,left,right,y,prev)
         return Reel(left,right,fish,y,prev.progress,.78 if fish is not None else .52,False,'hint_track')
 
@@ -571,18 +586,13 @@ class Vision:
         _,left,right,y,prog,valid=max(options)
         # The marker is a narrow, vertically consistent bluish/gray stripe:
         # dark on white and lighter than the surrounding dark track.
-        row=gray[y-3:y+4].mean(0)
-        markers=[]
-        for x in range(x0+4,x1-4):
-            if left-2<=x<=right+2:continue
-            v=gray[y-4:y+5,x]
-            side=(row[x-4:x-2].mean()+row[x+2:x+4].mean())/2
-            contrast=float(v.mean())-side
-            color=a[y-4:y+5,x].mean(0)
-            if contrast>=13 and np.std(v)<28 and color[2]-color[0]>=3:
-                distance=abs(x-(prev.fish if prev.fish is not None else x))
-                markers.append((contrast+.18*(color[2]-color[0])-.06*distance,x))
-        fish=max(markers)[1] if markers else None
+        row=gray[y-3:y+4].mean(0);xs=np.arange(x0+4,x1-4)
+        v=gray[y-4:y+5,xs];side=((row[xs-4]+row[xs-3])*.5+(row[xs+2]+row[xs+3])*.5)*.5
+        contrast=v.mean(0)-side;color=a[y-4:y+5,xs,:].mean(0);cool=color[:,2]-color[:,0]
+        good=np.flatnonzero(((xs<left-2)|(xs>right+2))&(contrast>=13)&(v.std(0)<28)&(cool>=3))
+        distance=np.abs(xs-prev.fish) if prev.fish is not None else np.zeros(len(xs))
+        score=contrast+.18*cool-.06*distance
+        fish=max((float(score[i]),int(xs[i])) for i in good)[1] if len(good) else None
         return Reel(left,right,fish,y,prog,.78 if fish is not None else .52,valid,'warm_track')
 
     def _yolo_shake(self,rgb):
