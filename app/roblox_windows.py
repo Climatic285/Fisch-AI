@@ -38,6 +38,7 @@ def is_player(w):
     if 'roblox studio' in title or 'studio' in exe:return False
     if not w.minimized and w.area<300*180:return False
     # The executable identity is stronger than the user-visible window title.
+    if w.cls=='macOS' and exe=='robloxplayer':return True
     if exe in PLAYER_EXES:return True
     # Store/UWP windows may be owned by a host; the child process identifies the app.
     if exe in STORE_HOSTS:

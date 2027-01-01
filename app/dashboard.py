@@ -22,16 +22,22 @@ def can_edit(visible,focused,selected):
 def dashboard(args,model,Controller,WindowsInput,instance=None):
     import tkinter as tk
     from tkinter import ttk
-    demo=args.demo or sys.platform!='win32'
+    mac=sys.platform=='darwin'
+    demo=args.demo or sys.platform not in ('win32','darwin')
     if demo:
         cap=None;monitors=[None,{'left':0,'top':0,'width':1920,'height':1080}];u=None;resolver=None
+    elif mac:
+        import mss
+        from mac_backend import Desktop,Input
+        WindowsInput=Input;resolver=Desktop();cap=None
+        with mss.mss() as inventory:monitors=inventory.monitors
     else:
         import ctypes,mss,numpy as np
         try:ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
         except Exception:pass
         u=ctypes.windll.user32;cap=None;resolver=Win32Windows()
         with mss.mss() as inventory:monitors=inventory.monitors
-    watch=Watch(lambda k:bool(u.GetAsyncKeyState(k)&0x8000));camera=Camera(model)
+    watch=Watch(resolver.key if mac and not demo else lambda k:bool(u.GetAsyncKeyState(k)&0x8000));camera=Camera(model)
     learner=Learner(persist=not demo,enabled=not demo)
     profile_file=learner.path.parent/'neural_profile.txt'
     initial_profile='Alapértelmezett'
@@ -515,7 +521,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
                 if not quiet:
                     log('Roblox-keresés: nincs ellenőrzött kliens.')
                     running=sorted({name for name in resolver.process_names.values() if 'roblox' in basename(name) or basename(name)=='windows10universal.exe'})
-                    if running:log('A Windowsban látható Roblox-folyamatok: '+', '.join(running))
+                    if running:log('A rendszerben látható Roblox-folyamatok: '+', '.join(running))
                     for w in detected_windows:log(f'Nem elfogadott ablak: {w.title or "névtelen"} · {basename(w.exe) or "ismeretlen folyamat"} · {w.cls or "ismeretlen osztály"}')
             return detected_windows
         except Exception as e:
@@ -524,6 +530,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         hold=float(duration.get())
         if not .15<=hold<=3:raise ValueError('Bedobás 0,15–3 mp között lehet.')
         if demo:return DemoIO(),hold
+        if mac:resolver.permissions(not observe and (enabled.get() or keys_enabled.get()),True)
         selection=window_var.get();selected=preferred.hwnd if preferred is not None else window_choices.get(selection)
         candidates=refresh_windows(quiet=False)
         if selection!=AUTO_WINDOW and selected is None:raise ValueError('A kijelölt ablak már nem elérhető. Frissíts a Beállításokban.')
@@ -663,7 +670,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
             status.set('Indítás 5 mp múlva');description.set('A program megpróbálja előtérbe hozni a Robloxot. F9 vagy STOP megszakítja.');log('START: időzített indítás.');update_start_buttons();root.update_idletasks()
             try:activated=pending_io.activate()
             except Exception as e:activated=False;log('Fókuszváltási hiba: '+str(e))
-            if not activated:description.set('A Roblox megtalálva. Ha nem került előtérbe, válts át rá Alt+Tab-bal.');log('Automatikus fókuszváltás nem sikerült; kézi átváltás szükséges.')
+            if not activated:description.set('A Roblox megtalálva. Ha nem került előtérbe, válts át rá az alkalmazásváltóval.');log('Automatikus fókuszváltás nem sikerült; kézi átváltás szükséges.')
             if kind=='prompt':plan_state.set('Indításra vár. Válts át a Robloxra.')
     def poll_start(now):
         nonlocal pending_io
@@ -806,4 +813,9 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         else:
             for child in children:wrap_rows(child)
     for page in pages.values():wrap_rows(page)
+    if mac:
+        root.createcommand('tk::mac::Quit',close)
+        if not demo:description.set('Mac · A START előtt engedélyezd a képernyőfelvételt és a bevitel figyelését. Leállítás: Fn + F9.')
+    if getattr(args,'ui_test',False):
+        root.update_idletasks();root.destroy();return
     root.protocol('WM_DELETE_WINDOW',window_close);show('dashboard');refresh_learning();refresh_neural();refresh_history();select_source();render_report(research_service.history.reports[-1]) if research_service.history.reports else None;update_start_buttons();log(f'Fisch AI {VERSION} elindult.');log(f'{learner.repaired} korábbi, nem igazolható automatikus siker jutalma törölve; biztonsági másolat készült.') if learner.repaired else None;root.after(80,refresh_windows);root.after(50,animate);root.after(16,tick);root.mainloop()

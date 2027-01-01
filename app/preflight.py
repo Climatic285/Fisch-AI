@@ -10,7 +10,13 @@ def verify(root=BASE):
         with np.load(p,allow_pickle=False) as data:
             if not all(np.isfinite(v).all() for v in data.values()):raise ValueError('Hibás érték.')
 def startup():
-    import cv2,mss,pystray,tkinter as tk
+    import cv2,mss,sys,tkinter as tk
+    if sys.platform=='darwin':
+        from mac_backend import Desktop
+        desktop=Desktop()
+        for name in ('CGPreflightScreenCaptureAccess','CGPreflightListenEventAccess','CGPreflightPostEventAccess','CGWindowListCopyWindowInfo'):
+            getattr(desktop.q,name)
+    else:import pystray
     from vision import Vision
     from dashboard import dashboard
     verify();Vision().detect(np.zeros((360,640,3),np.uint8),False)

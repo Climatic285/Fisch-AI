@@ -23,6 +23,8 @@ OUTCOME_LABELS={'estimated_success':'Becsült siker','estimated_loss':'Valószí
 
 
 def default_path():
+    import sys
+    if sys.platform=='darwin':return Path.home()/'Library'/'Application Support'/'FischAI'/'learning_v1.json'
     root=Path(os.environ.get('LOCALAPPDATA') or (Path.home()/'.local'/'share'))
     return root/'FischAI'/'learning_v1.json'
 

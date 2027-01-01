@@ -468,7 +468,8 @@ class WindowsInput:
 
 
 def main():
-    p=argparse.ArgumentParser(description='Fisch AI Beta – képernyőfelismerés és opcionális helyi egérvezérlés.');p.add_argument('--video',type=Path);p.add_argument('--output',default='video_elemzes.csv');p.add_argument('--yolo',type=Path,help='Saját, Fisch osztályokra tanított YOLO best.pt');p.add_argument('--threshold',type=float,default=.45);p.add_argument('--monitor',type=int,default=0,help='0: automatikus monitorválasztás');p.add_argument('--cast-duration',type=float,default=.7);p.add_argument('--demo',action='store_true',help='Kezelőfelület bemutató, játékvezérlés nélkül');p.add_argument('--self-test',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser(description='Fisch AI Beta – képernyőfelismerés és opcionális helyi egérvezérlés.');p.add_argument('--video',type=Path);p.add_argument('--output',default='video_elemzes.csv');p.add_argument('--yolo',type=Path,help='Saját, Fisch osztályokra tanított YOLO best.pt');p.add_argument('--threshold',type=float,default=.45);p.add_argument('--monitor',type=int,default=0,help='0: automatikus monitorválasztás');p.add_argument('--cast-duration',type=float,default=.7);p.add_argument('--demo',action='store_true',help='Kezelőfelület bemutató, játékvezérlés nélkül');p.add_argument('--self-test',action='store_true');p.add_argument('--ui-test',action='store_true');args=p.parse_args()
+    if args.ui_test:args.demo=True
     from preflight import startup,verify
     if args.self_test:startup();return
     verify()
@@ -477,6 +478,10 @@ def main():
     else:
         from dashboard import dashboard
         guard=None
+        if sys.platform=='darwin' and not args.demo:
+            from mac_backend import Instance
+            guard=Instance()
+            if not guard.primary:guard.close();return
         if sys.platform=='win32' and not args.demo:
             try:
                 from instance_guard import WindowsInstance
