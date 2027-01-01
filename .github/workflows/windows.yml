@@ -28,6 +28,38 @@ jobs:
           if (Test-Path $compiler) { $env:PATH = "$(Split-Path $compiler);$env:PATH" }
           Get-Command ISCC.exe
           ./build.ps1 -PythonExe (Get-Command python.exe).Source
+      - name: Csendes telepítés és adatmegőrzési próba (eldobható CI gép)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PYTHONPATH = Join-Path $PWD 'app'
+          $py = Join-Path $PWD '.cpu\Scripts\python.exe'
+          $ver = & $py -c 'from version import VERSION;print(VERSION)'
+          $installer = Join-Path $PWD "dist\FischAI_Setup_v$ver.exe"
+          $argsList = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/CURRENTUSER')
+          $install = Start-Process -FilePath $installer -ArgumentList $argsList -PassThru
+          if (-not $install.WaitForExit(300000)) { throw 'Csendes telepítés időtúllépés' }
+          if ($install.ExitCode -ne 0) { throw "Csendes telepítés sikertelen: $($install.ExitCode)" }
+          $app = Join-Path $env:LOCALAPPDATA 'FischAI\App\FischAI.exe'
+          $check = Start-Process -FilePath $app -ArgumentList @('--verify-version',$ver) -PassThru
+          if (-not $check.WaitForExit(120000) -or $check.ExitCode -ne 0) { throw 'Telepített verzió ellenőrzése sikertelen' }
+          @'
+          from pathlib import Path
+          import os,sys,tempfile,hashlib
+          import auto_update as a, updater as u
+          from version import VERSION
+          root=Path(os.environ['LOCALAPPDATA'])/'FischAI'
+          package=Path(sys.argv[1])
+          target=root/'App'/'FischAI.exe'
+          marker=root/'ci-learning-marker.txt';marker.write_bytes(b'preserve-learning-data')
+          release=u.Release('v'+VERSION,package.name,package.stat().st_size,u.asset_url('v'+VERSION,package.name),u.asset_url('v'+VERSION,'SHA256SUMS.txt'),hashlib.file_digest(package.open('rb'),'sha256').hexdigest())
+          with tempfile.TemporaryDirectory(dir=root) as temp:
+              a.install_windows(target,package,release,Path(temp))
+          assert marker.read_bytes()==b'preserve-learning-data'
+          print('Silent reinstall and application data preservation passed.')
+          '@ | Set-Content -Encoding utf8 "$env:RUNNER_TEMP\fisch-update-smoke.py"
+          & $py "$env:RUNNER_TEMP\fisch-update-smoke.py" $installer
+          if ($LASTEXITCODE -ne 0) { throw 'Csendes újratelepítés sikertelen' }
       - uses: actions/upload-artifact@v4
         with:
           name: FischAI-Setup-Windows-x64

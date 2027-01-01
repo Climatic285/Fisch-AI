@@ -1,8 +1,10 @@
 """Render a Hungarian tutorial from real, non-interactive demo mode captures."""
 import argparse
 import subprocess
+import runpy
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+VERSION=runpy.run_path(str(Path(__file__).resolve().parents[1]/"app"/"version.py"))["VERSION"]
 
 STEPS = [
     ('01_start', 'Válaszd ki a botot', 'Horgászat',
@@ -18,7 +20,7 @@ STEPS = [
      'Írd be az utasítást. Készíts tervet, ellenőrizd a lépéseket, majd hagyd jóvá. Csak ezután használható a START vagy az F7.',
      'A mozgás külön engedélyt igényel.', 10),
     ('05_settings', 'Szabd személyre', 'Beállítások',
-     'A háttér, az animáció és a frissítéskeresés mind itt állítható be. A letöltött új verzió telepítése kézzel történik.',
+     'A háttér és az animáció itt állítható be. Az automatikus frissítés külön engedélyezhető: szünetben letölt, telepít és újraindul.',
      'A Robloxnak vezérlés közben előtérben kell maradnia.', 10),
     ('06_advanced', 'További eszközök', 'Haladó beállítások',
      'Nyisd meg a Haladó beállításokat. Itt találod az ablakválasztást, a SHAKE módot, a felismerési próbát, a naplót és az adatkezelést.',
@@ -43,7 +45,7 @@ def base():
     im=Image.new('RGB',(1920,1080),'#0b1020');d=ImageDraw.Draw(im)
     d.rectangle((0,0,1920,8),fill='#53e6c6')
     d.text((48,36),'FISCH AI',font=font(39,True),fill='#edf5ff')
-    d.text((272,45),'v1.5.0 BETA  /  GYORS ÚTMUTATÓ',font=font(23,True),fill='#a3afc6')
+    d.text((272,45),f'v{VERSION} BETA  /  GYORS ÚTMUTATÓ',font=font(23,True),fill='#a3afc6')
     d.text((48,1024),'BEMUTATÓ MÓD • nincs élő játékvezérlés',font=font(21),fill='#a3afc6')
     d.text((1872,1024),'github.com/Climatic285/Fisch-AI',font=font(21),fill='#a3afc6',anchor='ra')
     return im,d
@@ -72,7 +74,7 @@ def render(source, dest):
         path=work/f'{i:02}.png';im.save(path);entries.append((path,duration))
     manifest=work/'concat.txt'
     manifest.write_text(''.join(f"file '{p.name}'\nduration {t}\n" for p,t in entries)+f"file '{entries[-1][0].name}'\n",encoding='utf-8')
-    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(manifest),'-vf','fps=30,format=yuv420p','-c:v','libx264','-preset','medium','-crf','20','-movflags','+faststart',str(dest)],check=True)
+    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(manifest),'-t',str(sum(t for _,t in entries)),'-vf','fps=30,format=yuv420p','-c:v','libx264','-preset','medium','-crf','20','-movflags','+faststart',str(dest)],check=True)
     print(f'{dest.name}: {sum(t for _,t in entries)} seconds, {dest.stat().st_size} bytes')
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('frames',type=Path);p.add_argument('output',type=Path);a=p.parse_args();render(a.frames,a.output)

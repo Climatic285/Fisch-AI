@@ -18,7 +18,7 @@ $ver=& $py -c 'from version import VERSION;print(VERSION)'
 $opts=@('-m','PyInstaller','--clean','--noconfirm','--onefile','--windowed','--icon','app/icon.ico','--name','FischAI','--collect-all','mss','--hidden-import','pystray._win32','--exclude-module','torch','--exclude-module','ultralytics')
 foreach($file in @('models.json','rod_catalog.json','shake_model.npz','shake_prototypes.npz','result_model.npz','reel_hint_model.npz','icon.ico','neural.py','storage.py','torch_worker.py')){$opts+=@('--add-data',"app/$file;.")}
 Invoke-FischBuild $py ($opts+@('app/main.py'))
-$check=Start-Process -FilePath "$PWD\dist\FischAI.exe" -ArgumentList '--self-test' -PassThru
+$check=Start-Process -FilePath "$PWD\dist\FischAI.exe" -ArgumentList @('--verify-version',$ver) -PassThru
 if (-not $check.WaitForExit(60000)) {$check.Kill();throw 'Az indítási próba lejárt.'}
 if ($check.ExitCode -ne 0) {throw 'Hibás CPU-csomag.'}
 $ui=Start-Process -FilePath "$PWD\dist\FischAI.exe" -ArgumentList '--ui-test' -PassThru

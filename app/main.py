@@ -468,9 +468,16 @@ class WindowsInput:
 
 
 def main():
-    p=argparse.ArgumentParser(description='Fisch AI Beta – képernyőfelismerés és opcionális helyi egérvezérlés.');p.add_argument('--video',type=Path);p.add_argument('--output',default='video_elemzes.csv');p.add_argument('--yolo',type=Path,help='Saját, Fisch osztályokra tanított YOLO best.pt');p.add_argument('--threshold',type=float,default=.45);p.add_argument('--monitor',type=int,default=0,help='0: automatikus monitorválasztás');p.add_argument('--cast-duration',type=float,default=.7);p.add_argument('--demo',action='store_true',help='Kezelőfelület bemutató, játékvezérlés nélkül');p.add_argument('--self-test',action='store_true');p.add_argument('--ui-test',action='store_true');p.add_argument('--tutorial-frames',type=Path,help='Demó képernyőképek készítése, csak játékvezérlés nélkül.');args=p.parse_args()
+    p=argparse.ArgumentParser(description='Fisch AI Beta – képernyőfelismerés és opcionális helyi egérvezérlés.');p.add_argument('--video',type=Path);p.add_argument('--output',default='video_elemzes.csv');p.add_argument('--yolo',type=Path,help='Saját, Fisch osztályokra tanított YOLO best.pt');p.add_argument('--threshold',type=float,default=.45);p.add_argument('--monitor',type=int,default=0,help='0: automatikus monitorválasztás');p.add_argument('--cast-duration',type=float,default=.7);p.add_argument('--demo',action='store_true',help='Kezelőfelület bemutató, játékvezérlés nélkül');p.add_argument('--self-test',action='store_true');p.add_argument('--ui-test',action='store_true');p.add_argument('--tutorial-frames',type=Path,help='Demó képernyőképek készítése, csak játékvezérlés nélkül.');p.add_argument('--apply-update',type=Path,help=argparse.SUPPRESS);p.add_argument('--verify-version',help=argparse.SUPPRESS);args=p.parse_args()
     if args.ui_test or args.tutorial_frames:args.demo=True
     from preflight import startup,verify
+    if args.apply_update:
+        from auto_update import run_plan
+        raise SystemExit(0 if run_plan(args.apply_update) else 1)
+    if args.verify_version is not None:
+        from version import VERSION
+        if args.verify_version!=VERSION:raise SystemExit(1)
+        startup();return
     if args.self_test:startup();return
     verify()
     model=Vision(args.yolo,args.threshold)

@@ -1,3 +1,11 @@
+# 1.5.1 Beta
+
+- Külön engedélyezhető automatikus programfrissítés, letöltés, szünetben történő telepítés és újraindítás.
+- A frissítő csak a szabványos, írható Windows vagy macOS telepítésre használható. A GitHub-kiadási SHA-256 és méret ismételt ellenőrzése szükséges; macOS-en az ellenőrzött alkalmazás-ZIP-et használja.
+- A horgászat, megfigyelés, prompt, modelltanítás és függőben lévő közösségi feladat nem szakad meg. Legalább 15 mp szünet szükséges az átadáshoz.
+- A tanulás és a profilok lemezre mentése; külön mentés az UpdateBackups könyvtárban. Meghibásodáskor visszaállítási kísérlet, egy kiadás automatikus újrapróbálkozásának megakadályozása.
+- A v1.5.1-et még egyszer kézzel kell telepíteni. Nincs kiadói aláírás; a teljes élő frissítési folyamat végfelhasználói gépen még nem igazolt.
+
 # 1.5.0 Beta
 
 - Négy áttekinthető fül: Horgászat, AI, Prompt, Beállítások.

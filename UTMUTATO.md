@@ -1,4 +1,4 @@
-# Fisch AI 1.5.0 Beta • Gyors útmutató
+# Fisch AI 1.5.1 Beta • Gyors útmutató
 
 A Windows x64 telepítő és a chiphez illő Mac alkalmazás a [kiadások](https://github.com/Climatic285/Fisch-AI/releases) oldalán található. A helyi összeállításról a [Windows útmutató](BUILD.md) és a [Mac útmutató](MAC.md) szól. A korábbi példányt ne futtasd párhuzamosan. A mentések első megnyitása előtt zárt alkalmazás mellett másold külön helyre a teljes adatkönyvtárat: Windows: `%LOCALAPPDATA%\FischAI`; Mac: `~/Library/Application Support/FischAI`. A régi verzió nem feltétlenül érti az új NPZ-formátumot.
 
@@ -37,3 +37,11 @@ A fogások megosztása és a közös modell használata külön, alapból kikapc
 ## Program- és wiki-frissítések
 
 A Horgászat fülön a botlistából válassz, illetve ismeretlen bothoz gépelj egyedi nevet és nyomd meg a Betöltés gombot. A botstatisztikák tájékoztatók; különleges készséget a játékban még kézzel kell használni, ha nincs igazolt detektor. A Beállítások lapon kikapcsolható az automatikus GitHub- és wiki-ellenőrzés. Új kiadásnál a Telepítő letöltése ellenőrzi a csomag méretét és SHA-256 kivonatát. Nyisd meg a Letöltések mappáját, lépj ki a Fisch AI-ból, és futtasd az EXE-t vagy telepítsd a megfelelő Mac DMG/ZIP csomagot. Az unsigned telepítő és a GitHub-kivonat nem helyettesíti a kiadói aláírást. Frissítés előtt továbbra is készíts adatmentést.
+
+### Automatikus telepítés (v1.5.1-től)
+
+1. A v1.5.1-et telepítsd kézzel a meglévő verzióra, bezárt Fisch AI mellett.
+2. A Beállítások → Program- és botadat-frissítések alatt pipáld be az **Automatikus letöltés, telepítés és újraindítás szünetben** kapcsolót. Alapból ki van kapcsolva.
+3. Amikor új kiadás érkezik, legalább 15 másodperc szünet szükséges az átadáshoz; ha horgászol, tanítasz vagy feladat fut, a telepítés vár. A kapcsoló kikapcsolásával az átadás előtt megszakítható.
+4. A tanulás és a profilok az adatkönyvtárban maradnak; az UpdateBackups mappa külön mentést kap. Sikertelenségnél nézd meg a Naplót és az UpdateBackups / Updates mappákat. Ugyanazt a verziót a program nem telepíti újra automatikusan; a kapcsoló ki- és visszakapcsolásával kérhető újrapróba.
+5. Csak a szabványos, írható telepítés támogatott; Macen a FischAI.app az Applications vagy a saját Applications mappában legyen. Nem kér rendszergazdai jogot. A frissítés után a Mac engedélyek újra kérése szükséges lehet. A kiadás SHA-256 ellenőrzése nem kiadói aláírás.

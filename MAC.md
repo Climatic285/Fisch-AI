@@ -1,4 +1,4 @@
-# Fisch AI Mac • 1.5.0 Beta
+# Fisch AI Mac • 1.5.1 Beta
 
 Az Apple menü „A Mac névjegye” ablakában ellenőrizd a chipet. Apple M sorozathoz az arm64, Intel processzorhoz az x86_64 (x64) lemezkép tartozik.
 
@@ -22,3 +22,8 @@ python app/main.py
 ```
 
 A bash build-mac.sh parancs a futtató Mac architektúrájára készít csomagot. Az automatikus tesztek nem vezérlik a játékot. A képrögzítés, a Retina koordináták és a billentyűk működését valódi Roblox-ablakban külön kell ellenőrizni.
+
+
+## Automatikus frissítés
+
+Az automatikus telepítés v1.5.1-től külön bekapcsolható. Csak a szabványos, írható `/Applications/FischAI.app` vagy `~/Applications/FischAI.app` hely támogatott. A GitHub ZIP-csomag ellenőrzése után a frissítő az appot külön helyen bontja ki, ellenőrzi, és cseréli. Nem kér magasabb jogosultságot; nem írható hely vagy transzlokált app esetén kézi telepítés marad. A hozzáférési engedélyek újbóli jóváhagyása szükséges lehet. A folyamat szimulált tesztekkel ellenőrzött, valódi végpontok közötti automatikus Mac frissítés még nincs igazolva.

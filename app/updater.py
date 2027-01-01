@@ -1,4 +1,4 @@
-"""Opt-in GitHub update check; exact project URLs, size and checksum; never auto-executes."""
+"""Opt-in GitHub update check; exact project URLs, size and checksum; download and selection only."""
 import hashlib, os, re, sys, tempfile, time
 from pathlib import Path
 from dataclasses import dataclass
@@ -44,7 +44,7 @@ class Release:
 def asset_url(tag,name):
     return REPO+'/releases/download/'+tag+'/'+name
 
-def select_release(data,current=VERSION,platform=sys.platform,arch=None):
+def select_release(data,current=VERSION,platform=sys.platform,arch=None,automatic=False):
     if arch is None:
         import platform as pf
         arch=pf.machine()
@@ -65,10 +65,13 @@ def select_release(data,current=VERSION,platform=sys.platform,arch=None):
             return a
         sums=valid_asset('SHA256SUMS.txt',32768)
         if sums is None:continue
-        for name in platform_asset(tag[1:],platform,arch):
+        names=platform_asset(tag[1:],platform,arch)
+        if automatic and platform=='darwin':names=[name for name in names if name.endswith('.zip')]
+        for name in names:
             a=valid_asset(name,MAX_BINARY)
             if a is None:continue
             digest=a.get('digest') or ''
+            if automatic and not digest:continue
             if digest and (not isinstance(digest,str) or not re.fullmatch(r'sha256:[0-9a-f]{64}',digest)):continue
             newer.append((v,Release(tag,name,a['size'],a['browser_download_url'],sums['browser_download_url'],digest[7:])))
             break
@@ -80,8 +83,8 @@ def get(url,limit,op=None):
     if len(raw)>limit:raise ValueError('Túl nagy válasz.')
     return raw
 
-def check(current=VERSION,platform=sys.platform,arch=None,op=None):
-    return select_release(strict(get(API,MAX_META,op)),current,platform,arch)
+def check(current=VERSION,platform=sys.platform,arch=None,op=None,automatic=False):
+    return select_release(strict(get(API,MAX_META,op)),current,platform,arch,automatic)
 
 def expected_hash(raw,release):
     try:

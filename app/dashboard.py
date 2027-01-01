@@ -8,7 +8,7 @@ from neural import Coach, gpu_trainer
 from research import TOPICS, DEFAULT_TOPIC, History, ResearchService, browser_query, public_url
 from tray_bridge import TrayBridge
 from version import VERSION
-import rod_catalog,updater
+import rod_catalog,updater,auto_update
 from safety import Camera,Watch,shutdown
 from pathlib import Path
 from start_gate import StartGate
@@ -141,6 +141,10 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     catalog_status=tk.StringVar(value=f"{len(catalog['rods'])} bot · wiki-adatok: {catalog['updated']}")
     update_notice=tk.StringVar(value=f'v{VERSION} · Nincs még ellenőrizve')
     update_auto=tk.BooleanVar(value=config.get('update_auto',True) is True)
+    update_target=None if demo else auto_update.installed_target()
+    update_install=tk.BooleanVar(value=bool(update_target) and config.get('update_install',False) is True)
+    last_auto_attempt=config.get('last_auto_attempt','') if isinstance(config.get('last_auto_attempt',''),str) else ''
+    auto_deadline=0.;staged=None;auto_idle=auto_update.IdleGate();cleanup_next=time.monotonic()+70
     catalog_auto=tk.BooleanVar(value=config.get('catalog_auto',True) is True)
     update_queue=queue.Queue();update_busy=set();update_next={'check':0.,'catalog':0.};release=None;downloaded=None
     update_cancel=threading.Event()
@@ -352,9 +356,12 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     if demo:label(settings,'Bemutató mód: nincs játékvezérlés.',10,WARN,BG).pack(anchor='w',pady=3)
     update_card=card(settings,'Program- és botadat-frissítések');update_card.pack(fill='x',pady=8)
     check(update_card,'Új programverzió automatikus keresése',update_auto).pack(anchor='w',padx=14)
+    auto_check=check(update_card,'Automatikus letöltés, telepítés és újraindítás szünetben',update_install);auto_check.pack(anchor='w',padx=14)
+    if not update_target:auto_check.configure(state='disabled')
+    label(update_card,'Külön engedélyezhető. 15 mp nyugalmi állapot, mentés, ellenőrzés, újraindítás.' if update_target else 'Automatikus telepítés csak a szabványos, írható Windows vagy Mac telepítésben érhető el.',9,SUB,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=(0,5))
     check(update_card,'Wiki botadatbázis napi frissítése',catalog_auto).pack(anchor='w',padx=14)
     label(update_card,'',10,TEAL,textvariable=update_notice,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=4)
-    label(update_card,'Csak a nyilvános GitHub- és wiki-oldalakat kérjük le; a keresés nem küldi el a tanulási mintákat. Béta kiadást is jelez. A letöltés SHA-256 ellenőrzésű, a telepítés kézzel indul, előtte lépj ki.',9,SUB,wraplength=650,justify='left').pack(anchor='w',padx=18)
+    label(update_card,'Csak a nyilvános GitHub- és wiki-oldalakat kérjük le; a keresés nem küldi el a tanulási mintákat. Béta kiadást is jelez. A csomag SHA-256 ellenőrzésű. Alapból kézi telepítés; a külön engedélyezett automatikus telepítés leállítja és újraindítja a programot. A kiadások nincsenek kereskedelmi kiadói aláírással ellátva.',9,SUB,wraplength=650,justify='left').pack(anchor='w',padx=18)
     ub=frame(update_card);ub.pack(anchor='w',padx=14,pady=6)
     check_update_button=button(ub,'Frissítés keresése',lambda:start_update('check'));check_update_button.pack(side='left')
     download_button=button(ub,'Telepítő letöltése',lambda:start_update('download'));download_button.pack(side='left',padx=6);download_button.configure(state='disabled')
@@ -798,14 +805,32 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         elif event.keysym=='F9':stop('Vészleállítás.')
     if demo:
         for k in ('F6','F7','F8','F9'):root.bind('<'+k+'>',demo_handler)
+    def preferences():
+        return dict(animation=animation.get(),hide=hide_after_start.get(),x=hide_on_close.get(),update_auto=update_auto.get(),catalog_auto=catalog_auto.get(),update_install=update_install.get(),last_auto_attempt=last_auto_attempt)
+
+    def auto_setting_changed(*_):
+        nonlocal last_auto_attempt,auto_deadline,staged,downloaded,release
+        if update_install.get():
+            last_auto_attempt='';auto_deadline=0.;update_auto.set(True);update_next['check']=0.
+        elif staged:
+            import shutil
+            threading.Thread(target=shutil.rmtree,args=(staged.parent,),kwargs={'ignore_errors':True},daemon=True).start();staged=None
+        auto_idle.ready(time.monotonic(),False)
+        if not demo:
+            try:write_json(prefs,preferences())
+            except OSError as e:log('Frissítési beállítás mentése: '+str(e))
+    update_install.trace_add('write',auto_setting_changed)
+
     def start_update(kind):
         nonlocal release,downloaded
         if demo:
             update_notice.set('Bemutató mód · nincs hálózati kérés.');return
         if kind in update_busy:return
+        if kind in ('check','download') and ('stage' in update_busy or staged):
+            update_notice.set('Frissítés előkészítve; az ütemezett telepítés a kapcsolóval megszakítható.');return
         if kind=='download' and (not release or activity!='IDLE' or gate.pending):
             update_notice.set('A letöltést szünetben indítsd, elérhető kiadás esetén.');return
-        if kind=='check' and 'download' in update_busy:return
+        if kind=='check' and 'download' in update_busy or kind=='download' and 'check' in update_busy:return
         update_busy.add(kind)
         if kind in ('check','catalog'):
             update_next[kind]=time.monotonic()+(updater.CHECK_INTERVAL if kind=='check' else 86400)
@@ -816,10 +841,11 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
             update_notice.set('Ellenőrzött telepítő letöltése…')
             download_button.configure(state='disabled')
         selected_release=release
+        automatic=bool(update_install.get() and update_auto.get() and update_target)
         def job():
             try:
                 if kind=='catalog':value=rod_catalog.refresh(catalog_cache)
-                elif kind=='check':value=updater.check()
+                elif kind=='check':value=updater.check(automatic=automatic)
                 else:
                     last=[-1]
                     def progress(n,total):
@@ -838,8 +864,40 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
                 import subprocess;subprocess.Popen(['open',str(updates_dir)])
         except OSError as e:update_notice.set('Mappa megnyitása sikertelen: '+str(e))
 
+    def idle_for_update():
+        writing=getattr(coach,'writing',None)
+        return (activity=='IDLE' and not gate.pending and not armed and not planning and not coach.busy
+                and (not writing or writing.done()) and not research_service.busy and not link.busy and not link.pending
+                and not closing and not watch.block and watch.events.empty())
+
+    def stage_automatic():
+        update_busy.add('stage');selected=release;package=downloaded
+        update_notice.set('Automatikus telepítés előkészítése…')
+        def job():
+            try:update_queue.put(('stage',auto_update.stage_update(selected,package,learner.path.parent,update_target),None))
+            except Exception as e:update_queue.put(('stage',None,str(e)[:180]))
+        threading.Thread(target=job,daemon=True).start()
+
+    def apply_automatic():
+        nonlocal last_auto_attempt,staged,auto_deadline
+        if not idle_for_update() or not staged or not update_install.get() or not update_auto.get():return False
+        try:
+            # Flush both learners and prefs before handing off. Abort rather than lose data.
+            if learner.blocked or coach.blocked or not learner.save():raise IOError('A tanulási adatok mentése nem sikerült.')
+            if getattr(coach,'writing',None):coach.writing.result(timeout=10)
+            coach.async_save=False
+            try:coach.save()
+            finally:coach.async_save=True
+            if coach.error:raise IOError(coach.error)
+            last_auto_attempt=release.tag;write_json(prefs,preferences())
+            auto_update.launch(staged)
+        except Exception as e:
+            log('Automatikus telepítés elmaradt: '+str(e));update_notice.set('Telepítési hiba · '+str(e)[:120]);auto_deadline=time.monotonic()+3600
+            return False
+        log('Automatikus telepítő elindítva: '+release.tag);close();return True
+
     def poll_updates(now):
-        nonlocal catalog,release,downloaded
+        nonlocal catalog,release,downloaded,staged,auto_deadline,cleanup_next
         while True:
             try:kind,value,error=update_queue.get_nowait()
             except queue.Empty:break
@@ -849,6 +907,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
             if error:
                 if kind=='catalog':catalog_status.set(f'Wiki nem elérhető · a {len(catalog["rods"])} helyi bot megmaradt.')
                 else:update_notice.set('Frissítési hiba · '+error)
+                if kind in ('download','stage'):auto_deadline=now+3600
                 log('Frissítés: '+kind+' · '+error)
             elif kind=='catalog':
                 catalog=value;known=rod_catalog.choices(catalog)
@@ -856,23 +915,43 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
                 catalog_status.set(f'{len(catalog["rods"])} bot · wiki-adatok: {catalog["updated"]}')
                 rod_info.set(rod_catalog.describe(catalog,rod_profile.get()));log(catalog_status.get())
             elif kind=='check':
+                if value!=release:
+                    # A different verified release invalidates the previously prepared package.
+                    if staged:
+                        import shutil;shutil.rmtree(staged.parent,ignore_errors=True)
+                    staged=None;downloaded=None;folder_button.configure(state='disabled');auto_idle.ready(now,False)
                 release=value
                 update_notice.set(f'Új kiadás: {value.tag} · {value.size//1048576} MB' if value else f'v{VERSION} · Nincs újabb megfelelő kiadás.')
                 log(update_notice.get())
             elif kind=='download':
                 downloaded=value;folder_button.configure(state='normal')
-                update_notice.set(f'Letöltve és ellenőrizve: {value.name}. Lépj ki, majd telepítsd a Letöltések mappájából.')
-                log(update_notice.get())
+                update_notice.set(f'Letöltve és ellenőrizve: {value.name}. Automatikus telepítés szünetben.' if update_install.get() and update_auto.get() else f'Letöltve és ellenőrizve: {value.name}. Lépj ki, majd telepítsd a Letöltések mappájából.')
+                log(update_notice.get());auto_idle.ready(now,False)
+            elif kind=='stage':
+                if update_install.get() and update_auto.get():
+                    staged=value;auto_idle.ready(now,False);update_notice.set('Telepítés előkészítve · 15 mp szünet után újraindul.')
+                else:
+                    import shutil;shutil.rmtree(value.parent,ignore_errors=True)
             download_button.configure(state='normal' if release and 'download' not in update_busy else 'disabled')
         if not demo and activity=='IDLE' and not gate.pending:
-            if update_auto.get() and now>=update_next['check']:start_update('check')
+            if update_auto.get() and now>=update_next['check'] and not staged and 'stage' not in update_busy:start_update('check')
             if catalog_auto.get() and now>=update_next['catalog']:start_update('catalog')
+        if not demo and now>=cleanup_next:
+            cleanup_next=now+600;threading.Thread(target=auto_update.cleanup_finished,args=(learner.path.parent,),daemon=True).start()
+        automatic=bool(not demo and update_target and update_install.get() and update_auto.get() and release and auto_update.eligible(release) and release.tag!=last_auto_attempt and now>=auto_deadline)
+        available=automatic and idle_for_update() and not update_busy
+        if auto_idle.ready(now,available):
+            if staged:return apply_automatic()
+            if downloaded and downloaded.is_file():stage_automatic()
+            else:start_update('download')
+            auto_idle.ready(now,False)
+        return False
 
     def tick():
         nonlocal last_display,last_detect,activity,last_ai_refresh,planning
         try:
             now_tick=time.monotonic()
-            poll_updates(now_tick)
+            if poll_updates(now_tick):return
             if instance is not None and instance.poll():restore_window()
             if poll_tray(now_tick):return
             report=research_service.poll()
@@ -953,11 +1032,17 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         link.off();update_cancel.set()
         closing=True;watch.done.set();camera.done.set();stop('Alkalmazás bezárása.');tray.close();
         if not demo:
-            try:write_json(prefs,dict(animation=animation.get(),hide=hide_after_start.get(),x=hide_on_close.get(),update_auto=update_auto.get(),catalog_auto=catalog_auto.get()))
+            try:write_json(prefs,preferences())
             except OSError:pass
         if cap:cap.close()
         root.destroy()
     if not demo:
+        try:
+            result=json.loads((learner.path.parent/'update-result.json').read_text(encoding='utf-8'))
+            if result.get('tag')==last_auto_attempt:
+                update_notice.set('Frissítés telepítve: '+result['tag'] if result.get('ok') else 'Automatikus telepítés elmaradt · '+str(result.get('reason',''))[:120])
+                log(update_notice.get())
+        except (OSError,ValueError,TypeError):pass
         watch.start();camera.start()
         if not prefs.exists():hide_after_start.set(False);description.set('Első próba: hagyd kikapcsolva az automatikát. Nyomj START-ot, válts a Robloxra, horgássz kézzel, majd F9. A Naplóban ellenőrizd a felismerést.')
 
@@ -998,7 +1083,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         ai_advanced.set(True);root.update_idletasks();assert tuning.winfo_viewable();ai_advanced.set(False)
         show('prompt');root.update_idletasks();assert prompt.winfo_viewable()
         if snapshots:capture('04_prompt')
-        show('settings');root.update_idletasks();assert not sbox.winfo_viewable()
+        show('settings');root.update_idletasks();assert not sbox.winfo_viewable() and not update_install.get() and auto_check.cget('state')=='disabled'
         if snapshots:capture('05_settings')
         advanced.set(True);root.update_idletasks();assert sbox.winfo_viewable() and tools_card.winfo_viewable()
         if snapshots:
