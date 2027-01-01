@@ -1,3 +1,11 @@
+# 1.5.2 Beta – pontosabb horgászat
+
+- REEL: a fehér csík szélére kerülő haljelölő felismerése; a független REEL-jelzés mellett színes csík követése átmenetileg hiányzó haladáscsík esetén is. A hiányzó haladást nem találja ki.
+- Időbélyeg-alapú, szűrt sebességbecslés, csíkszélességhez igazított fékezés és kisebb holtsáv a gyorsabb, keskeny botokhoz. Képkieséskor megszűnik a régi sebesség és a lenyomás; a friss képen újra követ.
+- A program automatikus REEL módban a rövid képkieséskor elengedi a bemenetet, és csak azonos, fókuszban lévő ablak friss képével folytat. A 6 másodperces vészőrség megtartva, hosszú érvényes lenyomás 4,8 mp-nél röviden megszakad. F9, fókuszvesztés, tartós képkiesés és álló kép továbbra is leállít.
+- A két korábbi, 6 képkocka/mp-en elemzett felvételen 197/199 helyett 199/199 REEL-észlelésben volt jelölő; a két széli hibát szemrevételezéssel is ellenőriztük. 3 megerősített siker mindkét változattal. 960 mesterséges vezérlési szcenárió alapján javult a csíkon belüli követési idő (nem valós fogási arány).
+- 216 alkalmazás-/integrációs és 12 hosztolási teszt helyben sikeres. A Windows és macOS kiadási build a GitHub Actions feladata. Az élő játék és az összes bot különleges mechanikája még nincs igazolva. [Ellenőrzési jegyzőkönyv](docs/REEL_VALIDATION.md).
+
 # 1.5.1 Beta
 
 - Külön engedélyezhető automatikus programfrissítés, letöltés, szünetben történő telepítés és újraindítás.

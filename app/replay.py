@@ -10,7 +10,7 @@ def replay(frames,model,output):
         for t,img in frames:
             if t<=prev:raise ValueError('Hiányzó vagy hibás videó-időbélyeg.')
             prev=t;reason.clear();c.last_event=None
-            d=model.detect(img,c.phase=='REEL' and c._committed(),stamp=t)
+            d=model.detect(img,c.phase=='REEL',stamp=t)
             c.tick(d,t);r=d.reel;e=c.last_event or {}
             out.writerow([t,d.kind,c.phase,d.confidence,r.progress if r and r.progress_valid else '',int(bool(r and r.progress_valid)),c.reason or ' '.join(reason) or d.kind,e.get('outcome',''),e.get('id',c.uid if c.phase=='REEL' else ''),r.fish if r else '',r.left if r else '',r.right if r else ''])
     return l.summary()

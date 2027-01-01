@@ -46,7 +46,7 @@ class Episode:
         self.samples+=1;self.last_t=t
         if r.confidence>=.52 and r.progress_valid:
             self.progress_samples+=1;self.last_progress_t=t;self.last_progress=max(0.,min(1.,float(r.progress)));self.max_progress=max(self.max_progress,self.last_progress);self.recent.append(self.last_progress)
-        if r.fish is None or r.confidence<.60:return
+        if r.fish is None or r.confidence<.72:return
         self.good+=1;self.last_good=t
         self.inside+=int(r.left<=r.fish<=r.right);self.abs_error+=abs(r.fish-r.center)/max(1,r.right-r.left)
         if self.prev_fish is not None and t>self.prev_fish_t:self.max_speed=max(self.max_speed,min(1000.,abs(r.fish-self.prev_fish)/(t-self.prev_fish_t)))

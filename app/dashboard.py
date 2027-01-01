@@ -788,14 +788,26 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
             from vision import Detection,Reel
             t=time.monotonic();io.stamp=t;io.sampled_action=None;return Detection('REEL',reel=Reel(250,360,310,295,(t%6)/6,.9),confidence=.9)
         c=control if activity in ('FISH','OBSERVE') else runner.controller
-        camera.set(io,bool(c and c.phase=='REEL' and c._committed()),activity=='OBSERVE')
+        io.recover_frames=bool(activity=='FISH' and c and c.phase=='REEL' and io.enabled)
+        camera.set(io,bool(c and c.phase=='REEL'),activity=='OBSERVE')
         packet=camera.take()
         if packet is None:
-            if io.stamp is None:io.stamp=time.monotonic()
+            now=time.monotonic()
+            if io.stamp is None:io.stamp=now
+            elif io.recover_frames and now-io.stamp>.35 and not getattr(io,'frame_gap_active',False):
+                c._control_gap(now);io.frame_gap_active=True;log('REEL: képkésés, a lenyomást elengedtem; friss képre várok.')
             return None
         if isinstance(packet,Exception):raise packet
         stamp,view,d,action=packet
-        if time.monotonic()-stamp>.35 or io.view()!=view or not io.focused():raise ValueError('Elavult kép vagy megváltozott ablak.')
+        if io.view()!=view or not io.focused():raise ValueError('Megváltozott ablak vagy fókusz.')
+        if time.monotonic()-stamp>.35:
+            if io.recover_frames:
+                if not getattr(io,'frame_gap_active',False):
+                    c._control_gap(time.monotonic());io.frame_gap_active=True;log('REEL: képkésés, a lenyomást elengedtem; friss képre várok.')
+                return None
+            raise ValueError('Elavult kép.')
+        if getattr(io,'frame_gap_active',False):
+            io.frame_gap_active=False;log('REEL: friss kép érkezett; a követés folytatódik.')
         io.stamp=stamp;io.frame=view;io.sampled_action=action
         return d
     def demo_handler(event):

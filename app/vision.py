@@ -337,9 +337,40 @@ class Vision:
             if contrast>24 and np.std(v)<36:
                 search.append((contrast,x))
         fish=max(search)[1] if search else None
-        return Reel(left,right,fish,y,prog,.90 if fish is not None else .62)
+        # The fish line can overlap the left/right boundary by a few pixels.
+        # The interior search intentionally excludes that region; recover it
+        # from a thin, dark vertical line extending beyond BOTH bar edges.
+        if fish is None and allow_brown and self.prev_reel is not None:
+            fish=self._white_edge_marker(a,gray,left,right,y,self.prev_reel)
+        return Reel(left,right,fish,y,prog,.90 if search else (.82 if fish is not None else .62))
 
-    def _geometry_reel(self,rgb,known=None):
+    @staticmethod
+    def _white_edge_marker(a,gray,left,right,y,prev):
+        width=right-left;old_width=prev.right-prev.left
+        if abs(width-old_width)>max(9,.20*old_width) or abs(y-prev.y)>6:return None
+        best=[]
+        for x in set(range(left-5,left+6))|set(range(right-5,right+6)):
+            if not 194<=x<=446:continue
+            v=gray[y-5:y+6,x];value=float(np.median(v))
+            if not 42<=value<=155 or float(np.std(v))>20:continue
+            # A bright control edge alone has no dark vertical extension.
+            # Require both shoulders and a cool-gray marker, not a directional arrow.
+            color=np.median(a[y-5:y+6,x],axis=0)
+            if color[2]-color[0]<5:continue
+            interior=gray[y-5:y+6,x+2:x+5] if x<left+width/2 else gray[y-5:y+6,x-4:x-1]
+            contrast=float(np.median(interior))-value
+            if contrast<32:continue
+            shoulders=[]
+            for rows in (slice(y-10,y-7),slice(y+8,y+11)):
+                c=gray[rows,x];flanks=gray[rows,x-4:x-1],gray[rows,x+2:x+5]
+                shoulders.append(float(np.median(np.concatenate(flanks,axis=1))-np.median(c)))
+            if min(shoulders)<7 or sum(shoulders)<22:continue
+            distance=abs(x-prev.fish) if prev.fish is not None else 0
+            score=.20*contrast+sum(shoulders)-.09*distance-.2*float(np.std(v))
+            best.append((score,x))
+        return max(best)[1] if best else None
+
+    def _geometry_reel(self,rgb,known=None,allow_no_progress=False):
         """Shape/contrast candidate independent of hue; callers require the reel hint.
         Track and progress locations are still the established 640x360 layout.
         """
@@ -378,8 +409,8 @@ class Vision:
                     for pl,pr,pn in runs(stripe,gap=1):
                         if pl<=5 and pn>=4 and pr-pl<=144 and pn/(pr-pl)>.85:
                             progs.append((1-abs(py-y-19)/10,min(1.,(pr-pl)/140)))
-                if not progs:continue
-                ps,prog=max(progs)
+                if not progs and not (known is not None and allow_no_progress and abs(y-known.y)<=6):continue
+                ps,prog=max(progs) if progs else (0.,known.progress)
                 # A narrow, vertically consistent marker, with two matching flanks.
                 markers=[]
                 for x in range(x0+4,x1-4):
@@ -393,12 +424,12 @@ class Vision:
                 if not markers:continue
                 _,fish=max(markers)
                 score=uniform+.25*ps-.015*abs(y-295)
-                candidates.append((score,Reel(left,right,fish,y,prog,.84)))
+                candidates.append((score,Reel(left,right,fish,y,prog,.84 if progs else .77,bool(progs))))
         return max(candidates,key=lambda it:it[0])[1] if candidates else None
 
     def _hinted_geometry(self,rgb,known=None,hint=False):
         if not (hint or self.reel_hint(rgb)):return None
-        return self._geometry_reel(rgb,known)
+        return self._geometry_reel(rgb,known,allow_no_progress=known is not None)
 
     def _track_white_without_progress(self,a,gray,bright,prev):
         # The instructional prompt confirms REEL independently. Recover the
@@ -426,6 +457,7 @@ class Vision:
             contrast=side-float(v.mean())
             if contrast>24 and np.std(v)<36:search.append((contrast,x))
         fish=max(search)[1] if search else None
+        if fish is None:fish=self._white_edge_marker(a,gray,left,right,y,prev)
         return Reel(left,right,fish,y,prev.progress,.78 if fish is not None else .52,False)
 
     def _track_colored_reel(self,a,gray,bright,prev,allow_no_progress=False):

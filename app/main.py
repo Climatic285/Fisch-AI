@@ -34,12 +34,12 @@ class Controller:
         self.observe_only=bool(observe_only);self.coach=coach;self.io=PassiveInput() if self.observe_only else io; self.cast_duration=cast_duration; self.auto_cast=auto_cast and not self.observe_only; self.learner=learner if not self.observe_only or coach else None;self.uid=None;self.last_event=None; self.retry_losses=retry_losses; self.on_event=on_event or (lambda event:None);self.confirm_reel=confirm_reel;self.on_status=on_status or (lambda msg:None)
         self.shake_method=shake_method;self.completed=0; self.losses=0; self.unknown=0; self.consecutive_losses=0; self.reset(time.monotonic())
     def reset(self,t):
-        self.io.release(); self.phase='READY'; self.since=t; self.last_reel=t; self.progress=0.; self.last_shake=None; self.shake_candidate=None; self.last_click=-1e9; self.last_center=None; self.last_fish=None; self.last_t=t; self.reason=''; self.mode='AUTO';self.velocity=0.
+        self.io.release(); self.phase='READY'; self.since=t; self.last_reel=t; self.progress=0.; self.last_shake=None; self.shake_candidate=None; self.last_click=-1e9; self.last_center=None; self.last_fish=None; self.last_t=t; self.reason=''; self.mode='AUTO';self.velocity=0.;self.fish_velocity=0.
         self.episode=None;self.policy=DEFAULT;self.attempt_started=False;self.attempt_start=t;self.reel_candidate=None;self.shake_seen=0;self.shake_last_time=-1e9;self.recovery_count=0;self.reel_progress_first=None;self.reel_progress_min=1.;self.recovery_shake=None;self.recovery_shake_seen=0;self.recovery_shake_time=-1e9
         self.reel_committed=False;self.cooldown_duration=1.8;self.last_reel_presence=t;self.idle_since=None;self.idle_frames=0;self.last_presence_notice=-1e9
         self.result_kind='';self.result_count=0;self.result_serial=0;self.result_floor=0
         self.result_first=-1e9;self.result_absent_since=None;self.result_absent_n=0;self.result_event=None
-        self._reset_nav();self._reset_neural();self.ready_times=[];self.last_change=t;self.geometry=None;self.begin=t;self.down_at=None
+        self._reset_nav();self._reset_neural();self.ready_times=[];self.last_change=t;self.geometry=None;self.last_valid_progress=None;self.begin=t;self.down_at=None
     def _reset_neural(self):
         self.neural_trace=Trajectory(self.observe_only) if self.coach is not None else None
         self.neural_buffer=[];self.neural_action=False;self.neural_assisted=False
@@ -54,6 +54,10 @@ class Controller:
     def _neural_gap(self):
         if self.neural_trace is not None:self.neural_trace.clear_gap()
         self.neural_action=False
+    def _control_gap(self,t):
+        # Never use pre-gap velocities or stale actions on a reacquired target.
+        self.io.release();self.down_at=None;self.last_center=None;self.last_fish=None
+        self.last_t=t;self.velocity=0.;self.fish_velocity=0.;self._neural_gap()
     def _neural_end(self,outcome,t):
         if self.neural_trace is not None and self._committed():
             row=self.neural_trace.terminal(outcome,t)
@@ -210,7 +214,7 @@ class Controller:
     def _start_reel(self,r,t):
         link=getattr(self.coach,'community',None)
         self.share_generation=link.generation if link and link.send else None
-        self.uid=uuid.uuid4().hex;self.last_change=t;self._reset_neural();self._leave_nav(t);self.reel_committed=False;self.last_reel_presence=t;self.idle_since=None;self.idle_frames=0;self.result_floor=self.result_serial;self.phase='REEL'; self.since=t; self.last_center=None; self.last_fish=None; self.progress=0.; self.velocity=0.;self.last_t=t;self.reel_candidate=None;self.reel_progress_first=None;self.reel_progress_min=1.
+        self.uid=uuid.uuid4().hex;self.last_change=t;self._reset_neural();self._leave_nav(t);self.reel_committed=False;self.last_reel_presence=t;self.idle_since=None;self.idle_frames=0;self.result_floor=self.result_serial;self.phase='REEL'; self.since=t; self.last_center=None; self.last_fish=None; self.progress=0.; self.velocity=0.;self.fish_velocity=0.;self.last_t=t;self.geometry=None;self.last_valid_progress=None;self.down_at=None;self.reel_candidate=None;self.reel_progress_first=None;self.reel_progress_min=1.
         width=r.right-r.left;context=context_for(self.mode,width)
         if self.coach:context=self.coach.profile+' / '+context
         self.policy=self.learner.select(context) if self.learner is not None else DEFAULT
@@ -256,8 +260,18 @@ class Controller:
         if self.phase=='PAUSED': return
         if not self.observe_only and self.auto_cast and self.phase=='READY' and t-self.since>20:self.pause('Nincs igazolt készenlét. Ellenőrizd a játékfelületet.');return
         if self.phase=='REEL':
-            if t-self.last_change>12 or t-self.since>180 or (self.down_at is not None and t-self.down_at>6.0):
-                self.pause('A horgászcsík megállt vagy túl hosszú a lenyomás.');return
+            r=d.reel if d.kind=='REEL' else None
+            if r is not None and r.fish is not None and r.confidence>=.72:
+                g=(r.left,r.right,r.fish,r.y)
+                p=round(r.progress,2) if r.progress_valid else None
+                if g!=self.geometry or (p is not None and p!=self.last_valid_progress):self.last_change=t
+                self.geometry=g
+                if p is not None:self.last_valid_progress=p
+            # A reliable moving marker is activity even without a progress stripe.
+            # Keep the absolute and frozen-image timeouts; a long legitimate hold
+            # is handled by a short release on a fresh frame, not by pausing.
+            if t-self.last_change>12 or t-self.since>180:
+                self.pause('A horgászcsík megállt vagy túl sokáig nem volt követhető.');return
         if self.phase=='COOLDOWN' and t-self.since<self.cooldown_duration:return
         if self.phase=='COOLDOWN' and d.kind=='SHAKE' and t-self.since<=self.cooldown_duration+.1:return
         if d.kind=='SHAKE' and t-self.begin<=.1:return
@@ -278,8 +292,6 @@ class Controller:
                 self.io.release();return  # old fading bar, not a new fishing cycle
             self.recovery_shake=None;self.recovery_shake_seen=0
             r=d.reel
-            g=(r.left,r.right,r.fish,round(r.progress,2))
-            if r.progress_valid and r.fish is not None and r.confidence>=.72 and g!=self.geometry:self.geometry=g;self.last_change=t
             if self.phase!='REEL':
                 if not self.attempt_started:self.attempt_started=True;self.attempt_start=t
                 if self.phase!='BITE':self.phase='BITE';self.since=t
@@ -290,21 +302,36 @@ class Controller:
             self.episode.observe(r,t)
             # A visible REEL always wins over a result message. Keep tracking
             # until the bar and its independent instructional prompt are gone.
-            if r.fish is None or r.confidence<.60:
-                self.down_at=None;self.io.release();self._neural_gap();return
+            if r.fish is None or r.confidence<.72:
+                self._control_gap(t);return
             if r.progress_valid:self.reel_progress_min=min(self.reel_progress_min,r.progress)
             if self.observe_only:
                 # The actual left mouse button is read only by the focused
                 # window's passive dashboard, not by this controller.
                 if observed_action is not None:self._neural_observe(r,t,bool(observed_action))
                 return
-            dt=max(.016,min(.18,t-self.last_t))
-            v=0 if self.last_center is None else (r.center-self.last_center)/dt
-            self.velocity=.6*self.velocity+.4*v
-            fv=0 if self.last_fish is None else (r.fish-self.last_fish)/dt
-            p=self.policy;prediction=r.fish+max(-p.max_prediction,min(p.max_prediction,fv*p.prediction))
-            error=prediction-(r.center+p.damping*self.velocity)
-            tolerance=max(2.5,(r.right-r.left)*p.hysteresis)
+            # Measure elapsed time, not loop frequency. Clip sudden pixel jitter
+            # before using it as velocity; never extrapolate across a frame gap.
+            elapsed=t-self.last_t
+            if self.last_center is None or not .012<=elapsed<=.30:
+                self.velocity=self.fish_velocity=0.
+            else:
+                dt=elapsed;v=max(-420.,min(420.,(r.center-self.last_center)/dt))
+                fv=max(-420.,min(420.,(r.fish-self.last_fish)/dt))
+                alpha=dt/(.055+dt);fast=dt/(.035+dt)
+                self.velocity+=(v-self.velocity)*alpha
+                self.fish_velocity+=(fv-self.fish_velocity)*fast
+            p=self.policy;width=r.right-r.left
+            horizon=p.prediction+.04+(.025 if width<90 else 0.)
+            prediction=max(194.,min(446.,r.fish+max(-p.max_prediction,min(p.max_prediction,self.fish_velocity*horizon))))
+            # Anticipate braking when the bar is approaching the fish too fast.
+            # Bound the correction by bar width; a sudden reversal must not
+            # cause a large speculative move. The learned policy still sets
+            # the base prediction, damping and deadband for each rod.
+            relative=self.velocity-self.fish_velocity
+            braking=.45*max(-.55*width,min(.55*width,relative*abs(relative)/520.))
+            error=prediction-(r.center+(p.damping+.065)*self.velocity+braking)
+            tolerance=max(1.5,min(8.,width*p.hysteresis))
             baseline=True if error>tolerance else (False if error<-tolerance else self.neural_action)
             action=baseline
             if self.neural_trace is not None:
@@ -315,7 +342,10 @@ class Controller:
                     action=link.filter(x,action,baseline)
                     influenced=action!=baseline
                 self.neural_assisted=self.neural_assisted or influenced
-                self._neural_observe(r,t,action)
+            # Keep the independent 6-second watchdog intact. A fresh, reliable
+            # frame permits a single short release before that deadline.
+            if action and self.down_at is not None and t-self.down_at>=4.8:action=False
+            self._neural_observe(r,t,action)
             self.down_at=(self.down_at if self.down_at is not None else t) if action else None
             if action:self.io.press()
             else:self.io.release()
@@ -324,7 +354,7 @@ class Controller:
             return
         self.reel_candidate=None
         if self.phase=='REEL':
-            self.down_at=None;self.io.release();self._neural_gap()
+            self._control_gap(t)
             confirmed=self._committed()
             if d.reel_visible:
                 if t-self.last_reel>.75 and t-self.last_presence_notice>3:

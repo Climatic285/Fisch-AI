@@ -22,7 +22,7 @@ class View:
 
 class Watch:
     def __init__(self,read):
-        self.read=read;self.events=queue.Queue();self.io=None;self.block=False;self.previous=set();self.done=threading.Event();self.generation=0
+        self.read=read;self.events=queue.Queue();self.io=None;self.block=False;self.previous=set();self.done=threading.Event();self.generation=0;self.recovering=None
     def halt(self,reason):
         self.generation+=1;self.block=True
         if self.io:self.io.disarm()
@@ -34,8 +34,19 @@ class Watch:
         elif self.block:
             if not down:self.block=False
         elif self.io and getattr(self.io,'armed',False) and not self.io.safe():
-            self.halt('Fókuszvesztés, képkiesés vagy túl hosszú lenyomás.')
-        elif len(down)==1 and not self.previous:self.events.put((self.generation,next(iter(down))))
+            io=self.io;stamp=getattr(io,'stamp',None);frame=getattr(io,'frame',None)
+            # During automatic REEL only, a short capture backlog can recover.
+            # Release all synthetic input immediately; never act on stale pixels.
+            # Window/focus changes and extended gaps still disarm as before.
+            recover=(getattr(io,'recover_frames',False) is True and isinstance(stamp,(int,float))
+                     and frame is not None and .45<time.monotonic()-stamp<=2.
+                     and io.focused() and io.view()==frame)
+            if recover:
+                if self.recovering is not io:io.release_all();self.recovering=io
+            else:self.halt('Fókuszvesztés, képkiesés vagy túl hosszú lenyomás.')
+        else:
+            self.recovering=None
+            if len(down)==1 and not self.previous:self.events.put((self.generation,next(iter(down))))
         self.previous=down
     def run(self):
         while not self.done.wait(.005):

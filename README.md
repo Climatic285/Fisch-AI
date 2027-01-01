@@ -1,7 +1,7 @@
 <p align="center"><a href="#magyar"><strong>Magyar</strong></a> &nbsp;·&nbsp; <a href="#english"><strong>English</strong></a> &nbsp;·&nbsp; <a href="#русский"><strong>Русский</strong></a></p>
 
 <p align="center"><img src="docs/fisch.svg" width="72" alt="Fisch AI"></p>
-<h1 align="center">Fisch AI Control Center v1.5.1 Beta</h1>
+<h1 align="center">Fisch AI Control Center v1.5.2 Beta</h1>
 <p align="center">
   <a href="https://github.com/Climatic285/Fisch-AI/releases"><strong>↓ Downloads / Releases</strong></a>
   &nbsp;·&nbsp; <a href="https://github.com/Climatic285/Fisch-AI/archive/refs/heads/main.zip">Python source</a>
@@ -16,6 +16,8 @@
 A Fisch AI a Roblox ablakában képernyő alapján követi a SHAKE és REEL állapotokat. Kézi horgászatból is tanulhat, és külön horgászbotprofilokat kezel. A kezelőfelület magyar.
 
 ### Letöltés
+
+A v1.5.2 forráskódja elérhető; az új telepítők a sikeres GitHub build után jelennek meg. A legutóbbi ellenőrzött csomagok az alábbiak.
 
 A **[v1.5.1 Beta](https://github.com/Climatic285/Fisch-AI/releases/tag/v1.5.1)** kiadás mindhárom platformon elkészült.
 
@@ -36,9 +38,16 @@ A Windows EXE közvetlenül letölthető, nem kell ZIP-et kibontani vagy Pythont
 | Helyi EXE készítés | ✅ Build szkript, Windows CI-n elkészült telepítő |
 | GitHub automatikus build | ✅ Három platform, tesztelés, új verzió automatikus kiadása |
 | macOS-kompatibilitás | ✅ Intel és Apple Silicon csomagok; élő játékteszt még szükséges |
-| Közös AI-tanulás | 🟡 Helyi szerver, választható megosztás, résztvevői kulcsok; központi HTTPS-szerver még nincs |
+| Közös AI-tanulás | 🟡 Központi HTTPS-szerver működik zárt, meghívásos próbában; egyéni kulcsokkal |
 
 A [build futás](https://github.com/Climatic285/Fisch-AI/actions/runs/53149919394) mindhárom platformon 198 tesztet sikeresen végrehajtott. A Windows CI-n a csendes telepítés és az azonos verzió újratelepítése adatmegőrzéssel is sikeres volt. Ezek nem jelentenek garantált, hibamentes működést az élő játékban, és nem igazolják a teljes automatikus frissítési láncot valós felhasználói gépen.
+
+### Újdonságok az 1.5.2-ben
+
+- A haljelölő felismerése akkor is, ha a fehér horgászcsík szélére kerül; színes csík követése igazolt REEL mellett átmenetileg hiányzó haladásjelzés esetén is.
+- Pontosabb előrejelzés és csíkszélességhez korlátozott fékezés; rövid képkiesés után friss jelölővel folytat, a korábbi sebességet nem használja. A F9 és a fókuszbiztonság változatlan.
+- A két korábbi felvétel 199 REEL-nek minősített képe közül korábban 197, most 199 tartalmazott felismert haljelölőt. A numerikus próbapadon is javult a követés. [Részletes mérés és korlátok](docs/REEL_VALIDATION.md).
+- 216 alkalmazás-/integrációs és 12 hosztolási teszt helyben sikeres. A valós játékban mért fogási arány és az összes bot különleges mechanikája még nincs igazolva.
 
 ### Újdonságok az 1.5.1-ben
 
@@ -59,7 +68,7 @@ A [build futás](https://github.com/Climatic285/Fisch-AI/actions/runs/5314991939
 - **222 botnév**, 183 statisztikás tétel a [Fisch Wiki listájából](https://fisch.wiki/wiki/fishing-rods/) és a [Black Fairy Rod adatlapjáról](https://fisch.wiki/wiki/black-fairy-rod/). Forrásellenőrzés: 2027-01-01. A lista nem garantáltan teljes; a még ismeretlen bothoz egyedi profil adható meg.
 - Többféle színű, geometriailag megfelelő horgászcsík felismerése független képi megerősítéssel. A különleges botképességek (például Soul Judgement) automatikus aktiválása még nem igazolt.
 - A Beállításokban kikapcsolható, automatikus GitHub-kiadáskeresés és napi wiki-adatfrissítés. SHA-256-tal ellenőrzött csomagletöltés, kézi telepítési lehetőség. A meglévő tanulási adatok megmaradnak.
-- A helyi közösségi szerver új botlistát kezel. Közös nyilvános HTTPS-szerver még nincs.
+- A helyi közösségi szerver új botlistát kezel. Nyilvános, korlátlan közös adatgyűjtés nincs.
 
 ### Oktatóvideó
 
@@ -90,9 +99,9 @@ A program kezelőfelülete elrejthető, a Robloxnak vezérlés közben előtérb
 
 ### Közösségi tanulás
 
-A [PythonAnywhere WSGI-adapter és telepítési útmutató](hosting/README.md) elkészült az egyéni kulcsos zárt próbához. Az ingyenes hosztoló a saját hozzáférési naplóiban IP-címeket rögzíthet; nyilvános, korlátlan adatgyűjtést még nem nyitunk meg. A szerver címe csak sikeres telepítés után jelenik meg.
+A [PythonAnywhere WSGI-adapter és telepítési útmutató](hosting/README.md) elkészült az egyéni kulcsos zárt próbához. Az ingyenes hosztoló a saját hozzáférési naplóiban IP-címeket rögzíthet; nyilvános, korlátlan adatgyűjtést még nem nyitunk meg. A próbaszerver címét és egyéni kulcsát az üzemeltető adja az engedélyezett résztvevőknek.
 
-Az új fogások megosztása és a közös modell használata külön választható. A megosztás alapból ki van kapcsolva. A helyi szerver és a résztvevők kulcskezelése elérhető. Több géphez közösen elérhető HTTPS-szerver szükséges, amely jelenleg nincs üzembe helyezve. [Közösségi útmutató](KOZOSSEG.md).
+Az új fogások megosztása és a közös modell használata külön választható. A megosztás alapból ki van kapcsolva. A helyi szerver és a résztvevők kulcskezelése elérhető. A több gépről elérhető HTTPS-szerver zárt, meghívásos próbában működik; a kulcsot az üzemeltető biztosítja. [Közösségi útmutató](KOZOSSEG.md).
 
 ### Helyi összeállítás
 
@@ -108,24 +117,24 @@ Frissítés előtt készíts másolatot a mentési mappáról. Windows: `%LOCALA
 
 ## English
 
-Fisch AI detects SHAKE and REEL in the Roblox window and can learn from manual play. Its interface is Hungarian. Version 1.5.1 adds opt-in unattended updates on supported installations; install v1.5.1 manually once. Full real-device upgrades remain unverified. Version 1.5.0 introduced four simplified tabs and includes the 222-name rod catalog, geometry-based reel detection and optional update checks with verified package downloads. [Hungarian tutorial video](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_v1.5.1_tutorial.mp4). Special action automation and live gameplay are not yet verified.
+Fisch AI detects SHAKE and REEL in the Roblox window and can learn from manual play. Its interface is Hungarian. Version 1.5.2 improves marker-edge tracking, predictive braking and short frame-gap recovery. [Validation and limitations](docs/REEL_VALIDATION.md). New installers follow the successful build; the links below are the last verified v1.5.1 packages. Version 1.5.1 adds opt-in unattended updates on supported installations; install v1.5.1 manually once. Full real-device upgrades remain unverified. Version 1.5.0 introduced four simplified tabs and includes the 222-name rod catalog, geometry-based reel detection and optional update checks with verified package downloads. [Hungarian tutorial video](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_v1.5.1_tutorial.mp4). Special action automation and live gameplay are not yet verified.
 
 - **Windows x64:** [Download EXE installer](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_Setup_v1.5.1.exe). Python is bundled.
 - **macOS:** Apple Silicon [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-arm64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-arm64.zip); Intel [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-x86_64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-x86_64.zip). Open the DMG or extract the macOS app ZIP. See the [Mac guide](MAC.md). Both Mac architectures passed build, launch, GUI and disk image checks.
 - Start with calibration and leave automatic mouse and keyboard permissions off. F6 observes manual play, F7 runs an approved plan, F8 starts fishing mode and F9 stops.
-- Community sharing is opt-in. The local server can be tested now. A shared HTTPS server still needs deployment. See [community setup](KOZOSSEG.md).
+- Community sharing is opt-in. The local server can be tested now. A shared HTTPS endpoint is live for an invitation-only pilot. See [community setup](KOZOSSEG.md).
 - [Source build](BUILD.md) · [Mac build](MAC.md) · [Actions](https://github.com/Climatic285/Fisch-AI/actions)
 
 Installers are not commercially signed or notarized. Live gameplay remains unverified. Back up your local data and check the game's applicable rules.
 
 ## Русский
 
-Fisch AI распознаёт SHAKE и REEL в окне Roblox и может учиться на ручной игре. Интерфейс на венгерском языке. В версии 1.5.1 добавлено автоматическое обновление с явным согласием. Первую установку 1.5.1 нужно выполнить вручную. Полное обновление на устройстве пользователя ещё не проверено. В версии 1.5.0 интерфейс упрощён до четырёх вкладок; сохранены каталог из 222 названий удочек, распознавание по геометрии и опциональная проверка обновлений. [Видеоинструкция на венгерском](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_v1.5.1_tutorial.mp4). Автоматизация особых действий ещё не проверена.
+Fisch AI распознаёт SHAKE и REEL в окне Roblox и может учиться на ручной игре. Интерфейс на венгерском языке. Версия 1.5.2 улучшает отслеживание маркера у края полосы, торможение и восстановление после краткой потери кадров. [Проверка и ограничения](docs/REEL_VALIDATION.md). Ниже — проверенные пакеты 1.5.1; новые будут доступны после сборки. В версии 1.5.1 добавлено автоматическое обновление с явным согласием. Первую установку 1.5.1 нужно выполнить вручную. Полное обновление на устройстве пользователя ещё не проверено. В версии 1.5.0 интерфейс упрощён до четырёх вкладок; сохранены каталог из 222 названий удочек, распознавание по геометрии и опциональная проверка обновлений. [Видеоинструкция на венгерском](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_v1.5.1_tutorial.mp4). Автоматизация особых действий ещё не проверена.
 
 - **Windows x64:** [Скачать EXE](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_Setup_v1.5.1.exe). Python входит в комплект.
 - **macOS:** Apple Silicon [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-arm64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-arm64.zip); Intel [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-x86_64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-x86_64.zip). Откройте DMG или распакуйте ZIP приложения. См. [руководство](MAC.md). Сборка, запуск, проверка интерфейса и образа диска прошли на обеих архитектурах.
 - Сначала проверьте распознавание без автоматического управления. F6 — наблюдение, F7 — утверждённый план, F8 — рыбалка, F9 — остановка.
-- Обмен данными добровольный. Локальный сервер доступен для проверки. Общий HTTPS-сервер ещё не развёрнут. [Настройка](KOZOSSEG.md).
+- Обмен данными добровольный. Локальный сервер доступен для проверки. Общий HTTPS-сервер работает в закрытом тестовом режиме по приглашениям. [Настройка](KOZOSSEG.md).
 - [Сборка Windows](BUILD.md) · [Сборка Mac](MAC.md) · [Actions](https://github.com/Climatic285/Fisch-AI/actions)
 
 Коммерческая цифровая подпись и нотарификация отсутствуют. Работа в самой игре ещё не проверена. Сохраните резервную копию данных и проверьте правила игры.
