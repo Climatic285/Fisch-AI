@@ -59,7 +59,7 @@ class Auto(unittest.TestCase):
     def test_standard_windows_install(self):
         with tempfile.TemporaryDirectory() as t:
             p=Path(t)/'FischAI'/'App'/'FischAI.exe';p.parent.mkdir(parents=True);p.write_bytes(b'app')
-            self.assertEqual(a.installed_target(p,'win32',True,local=t),p)
+            self.assertEqual(a.installed_target(p,'win32',True,local=t),p.resolve())
             self.assertIsNone(a.installed_target(Path(t)/'else.exe','win32',True,local=t))
     def test_backup_keeps_learning_models_and_prefs(self):
         with tempfile.TemporaryDirectory() as t:

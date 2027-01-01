@@ -40,10 +40,10 @@ def installed_target(executable=None, system=None, frozen=None, home=None, local
     else: return None
     for candidate in candidates:
         try:
-            if exe.resolve() != candidate.absolute() or not candidate.is_file(): continue
+            if candidate.is_symlink() or not candidate.is_file() or exe.resolve(strict=True) != candidate.resolve(strict=True): continue
             target = candidate if system == 'win32' else candidate.parents[2]
-            if target.is_symlink() or not os.access(target.parent, os.W_OK): continue
-            return target
+            if target.is_symlink() or (system=='win32' and (target.parent.is_symlink() or getattr(target.parent,'is_junction',lambda:False)())) or not os.access(target.parent, os.W_OK): continue
+            return target.resolve(strict=True)
         except OSError: pass
     return None
 
