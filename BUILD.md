@@ -6,7 +6,9 @@ A csomag gyökeréből dolgozz. A buildgépre Python 3.12 x64, py.exe, PowerShel
 .\build.ps1
 ```
 
-A szkript virtuális környezetet készít, futtatja a két tesztkészletet, PyInstallerrel csomagol és ellenőrzi a programot. Várt kimenet a dist\FischAI_Setup_v1.2.0.exe. A célgépen a CPU-változat önálló. A --self-test ellenőrzi a betölthetőséget, négy modell kivonatát, egy üres képet és a Tk indulását. Teljes kezelőfelület-próbát nem végez. Nincs kiadói tanúsítvány vagy aláírás.
+Ha a Python Launcher a `No runtime installed that matches 3.12-64` hibát írja, a Python Install Manager esetén futtasd a `py install 3.12-64` parancsot, vagy telepítsd a Python 3.12 64 bites kiadását. Meglévő 3.12-es interpreter teljes útvonalát a `-PythonExe` paraméterrel is megadhatod. A kész Release EXE használatához ezekre nincs szükség.
+
+A szkript virtuális környezetet készít, futtatja a két tesztkészletet, PyInstallerrel csomagol és ellenőrzi a programot. Várt kimenet a dist\FischAI_Setup_v1.3.1.exe. A célgépen a CPU-változat önálló. A --self-test ellenőrzi a betölthetőséget, négy modell kivonatát, egy üres képet és a Tk indulását. Teljes kezelőfelület-próbát nem végez. Nincs kiadói tanúsítvány vagy aláírás.
 
 Az opcionális gpu.ps1 külön Python 3.12-t és internetet kér, CUDA-művelet után engedélyezi a külső tanítót. Hibánál CPU marad. Az egyedi YOLO-tanító külön fejlesztői eszköz, az offline kiadás nem tartalmazza az Ultralytics csomagot. Az Ollama és a webes keresés az alapműködéshez nem kell.
 
@@ -28,4 +30,8 @@ A videóhoz növekvő időbélyeg kell. A mellékelt mérések megismétléséhe
 2. A --demo módban 1366×768-as kijelzőn külön 100, 125 és 150%-os nagyítással ellenőrizd az összes lapot, görgetést, STOP-ot és Kilépést. A tálca és a második indítás ellenőrzését alaphelyzetben, vezérlés nélkül végezd.
 3. Másolt próbaadatokon ellenőrizd a frissítést és eltávolítást. A telepítő a saját App\FischAI.exe célját menti FischAI.previous.exe néven, ellenőrzi a csomagot csere előtt és után, hiba esetén megkísérli a visszamásolást. A régi szkriptes telepítőre ez nem teljes visszagörgetés. A mentési mappa az eltávolító fájllistáján kívül marad. Teszteld hibás csomaggal is, és hasonlítsd össze a mentések bájtjait.
 
-A fenti Windows-lépések ellenőrzési tervet alkotnak. Ezen a gépen nem futottak le.
+A fenti lépések kézi Windows-ellenőrzési tervet alkotnak. A GitHub-build a fordítást, a tesztkészleteket és az alkalmazás önellenőrzését futtatja, a tényleges telepítést és a játékot nem.
+
+## Automatikus build
+
+A [platform build](https://github.com/Climatic285/Fisch-AI/actions/workflows/build-release.yml) a main ág kódváltozásakor Windows x64, macOS arm64 és x86_64 csomagot épít. Kézzel a Run workflow gombbal is futtatható. A három sikeres feladat után az új verzióhoz kiadás és SHA256SUMS.txt készül. A már meglévő release nem íródik felül. A Windows és Mac build külön is indítható.
