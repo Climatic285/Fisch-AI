@@ -20,8 +20,22 @@ APP=dist/FischAI.app
 codesign --verify --deep --strict "$APP"
 "$APP/Contents/MacOS/FischAI" --self-test
 "$APP/Contents/MacOS/FischAI" --ui-test
-mkdir -p disk
-ditto "$APP" disk/FischAI.app
-ln -s /Applications disk/Applications
-cp MAC.md KOZOSSEG.md disk/
-hdiutil create -ov -format UDZO -volname 'Fisch AI' -srcfolder disk "dist/FischAI-$(python -c 'from version import VERSION;print(VERSION)')-$(uname -m).dmg"
+version=$(python -c 'from version import VERSION;print(VERSION)')
+base="dist/FischAI-${version}-$(uname -m)"
+# A macOS-compatible ZIP preserves the app bundle, symlinks and signatures.
+ditto -c -k --sequesterRsrc --keepParent "$APP" "$base.zip"
+unzip -tq "$base.zip"
+# DMG creation can hit transient DiskImages resource contention on CI.
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+ditto "$APP" "$stage/FischAI.app"
+ln -s /Applications "$stage/Applications"
+cp MAC.md KOZOSSEG.md "$stage/"
+for attempt in 1 2 3; do
+    if hdiutil create -ov -format UDZO -volname 'Fisch AI' -srcfolder "$stage" "$base.dmg" && hdiutil verify "$base.dmg"; then
+        exit 0
+    fi
+    rm -f "$base.dmg"
+    sleep $((attempt * 5))
+done
+echo "::warning::DMG creation failed after three attempts; verified app ZIP is available."

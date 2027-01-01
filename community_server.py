@@ -58,16 +58,67 @@ class Handler(BaseHTTPRequestHandler):
         raw=json.dumps(res).encode()
         self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
 
-if __name__=='__main__':
-    folder=Path.home()/'.fisch-community'
-    folder.mkdir(mode=0o700,exist_ok=True)
+def read_keys(file):
+    keys=strict(file.read_bytes())
+    if not isinstance(keys,dict) or not all(isinstance(k,str) and re.fullmatch('[a-zA-Z0-9_-]{1,48}',k) and isinstance(v,str) and re.fullmatch('[a-zA-Z0-9_-]{24,128}',v) for k,v in keys.items()) or len(set(keys.values()))!=len(keys):
+        raise ValueError('Hibás kulcslista.')
+    return keys
+
+def write_keys(file,keys):
+    import tempfile
+    fd,tmp=tempfile.mkstemp(prefix='.keys-',dir=file.parent)
+    try:
+        with os.fdopen(fd,'w',encoding='utf-8') as stream:
+            json.dump(keys,stream);stream.flush();os.fsync(stream.fileno())
+        os.replace(tmp,file)
+    finally:
+        if os.path.exists(tmp):os.unlink(tmp)
+
+def add_participant(file,slot):
+    if not re.fullmatch('[a-zA-Z0-9_-]{1,48}',slot):raise ValueError('Csak betű, szám, kötőjel és aláhúzás használható.')
+    keys=read_keys(file)
+    if slot in keys:raise ValueError('Ez az azonosító már létezik.')
+    keys[slot]=secrets.token_urlsafe(32)
+    write_keys(file,keys)
+    return keys[slot]
+
+def revoke_participant(file,db_path,slot,purge=False):
+    keys=read_keys(file)
+    if slot not in keys:raise ValueError('Ismeretlen azonosító.')
+    del keys[slot]
+    write_keys(file,keys)
+    if purge:
+        store=Store(db_path)
+        try:
+            with store.db:store.db.execute('DELETE FROM catches WHERE slot=?',(slot,))
+        finally:store.db.close()
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser(description='Fisch AI közösségi szerver és offline kulcskezelő')
+    parser.add_argument('--data-dir',type=Path,default=Path.home()/'.fisch-community')
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument('--add',metavar='ALNEV')
+    group.add_argument('--revoke',metavar='ALNEV')
+    group.add_argument('--list',action='store_true')
+    parser.add_argument('--purge',action='store_true',help='Visszavonáskor a résztvevő mintáit is eltávolítja.')
+    args=parser.parse_args()
+    if args.purge and not args.revoke:parser.error('--purge csak --revoke mellett használható')
+    folder=args.data_dir
+    folder.mkdir(mode=0o700,parents=True,exist_ok=True)
     file=folder/'keys.json'
     if not file.exists():
         with file.open('x') as f:json.dump({'local':secrets.token_urlsafe(32)},f)
         file.chmod(0o600)
-    keys=strict(file.read_bytes())
-    if not isinstance(keys,dict) or not keys or not all(k and isinstance(v,str) and re.fullmatch('[a-zA-Z0-9_-]{24,128}',v) for k,v in keys.items()) or len(set(keys.values()))!=len(keys):raise SystemExit('Hibás kulcslista.')
+    if args.add:
+        print(add_participant(file,args.add));return
+    if args.revoke:
+        revoke_participant(file,folder/'data.sqlite3',args.revoke,args.purge);return
+    if args.list:
+        print('\n'.join(sorted(read_keys(file))));return
     server=ThreadingHTTPServer(('127.0.0.1',8765),Handler)
-    server.store=Store(folder/'data.sqlite3');server.keys=keys
+    server.store=Store(folder/'data.sqlite3');server.keys=read_keys(file)
     print('http://127.0.0.1:8765  Kulcsfájl:',file,flush=True)
     server.serve_forever()
+
+if __name__=='__main__':main()

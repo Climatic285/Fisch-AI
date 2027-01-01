@@ -1,0 +1,53 @@
+name: Fisch AI platform builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'tests/**'
+      - 'community_server.py'
+      - 'build.ps1'
+      - 'build-mac.sh'
+      - 'offline.iss'
+      - 'build-lock.txt'
+      - '.github/workflows/**'
+permissions:
+  contents: read
+jobs:
+  windows:
+    uses: ./.github/workflows/windows.yml
+  macos:
+    uses: ./.github/workflows/macos.yml
+  release:
+    name: Publish new version
+    if: github.ref == 'refs/heads/main'
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: FischAI-*
+          path: release-files
+          merge-multiple: true
+      - name: Publish verified packages without replacing earlier releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(PYTHONPATH=app python3 -c 'from version import VERSION;print(VERSION)')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -f "release-files/FischAI_Setup_v${version}.exe"
+          test -f "release-files/FischAI-${version}-arm64.zip"
+          test -f "release-files/FischAI-${version}-x86_64.zip"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Version already released; artifacts remain available."
+            exit 0
+          fi
+          (cd release-files; sha256sum * > SHA256SUMS.txt)
+          gh release create "v$version" release-files/* --target "$GITHUB_SHA" --title "Fisch AI v$version Beta" --prerelease --notes-file VALTOZASNAPLO.md

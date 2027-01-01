@@ -1,3 +1,11 @@
+# 1.3.1 Beta
+
+- Windows x64, Apple Silicon és Intel macOS összeállítás egyetlen GitHub-folyamatban.
+- Az Intel DMG átmeneti lemezkép-hibájára újrapróbálkozás, minden Mac kiadáshoz ellenőrzött alkalmazás-ZIP.
+- Az új verziók ellenőrzött csomagjai és SHA-256 fájlja GitHub Release-ben is elérhetővé válnak, korábbi verzió felülírása nélkül.
+- A közösségi adatküldés memóriabeli várakozási sort és korlátozott újrapróbálkozást használ. Az adatmegosztás továbbra is csak külön engedéllyel indul.
+- A Mac élő játékvezérlése még nincs igazolva, és a Mac csomag nincs Developer ID-val aláírva vagy notarizálva.
+
 # 1.2.0 Beta az 1.1.0 változathoz képest
 
 - A gyorsbillentyűk és a képfelvétel külön szálat kaptak. A STOP felengedés után ment. A kurzor és a felismerés ugyanazon kliensablak koordinátáit használja.

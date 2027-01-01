@@ -1,8 +1,7 @@
 name: Fisch AI Windows
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -34,4 +33,4 @@ jobs:
           name: FischAI-Setup-Windows-x64
           path: dist/FischAI_Setup_v*.exe
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30

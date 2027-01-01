@@ -1,5 +1,6 @@
 """Optional per-session sharing. Never scan stored catches or save credentials."""
 import json, queue, re, threading, time, uuid
+from collections import deque
 from urllib.request import build_opener, ProxyHandler, Request
 from urllib.parse import urlsplit
 from local_client import LocalOnly, strict
@@ -55,6 +56,8 @@ class Link:
         self.config=self.current=self.previous=None
         self.status='Kikapcsolva'
         self.next=0
+        self.pending=deque(maxlen=120)
+        self.retry_at=0
     def configure(self,url,key,rod,profile,send,use):
         self.off()
         if not (send or use):return
@@ -77,20 +80,37 @@ class Link:
             try:
                 if gen==self.generation:result=self.transport(*config[:3],payload)
             except Exception:pass
-            finally:self.results.put((gen,result))
+            finally:self.results.put((gen,result,payload))
         threading.Thread(target=job,daemon=True).start()
         return True
     def submit(self,coach,uid,outcome,human):
         if not self.send or self.config[3]!=coach.profile:return
         data=summary(coach,uid,outcome,human,self.config[2])
-        if data and not self.start(data):self.status='A kapcsolat foglalt, ez a fogás kimaradt.'
+        if data:
+            # Memory-only queue. IDs survive retries; opt-out discards queued uploads.
+            if len(self.pending)==self.pending.maxlen:
+                self.status='A várakozási sor megtelt; az új fogás kimaradt.'
+                return
+            self.pending.append((data,0))
+            self.flush()
+    def flush(self):
+        if not self.busy and self.send and self.pending and time.monotonic()>=self.retry_at:
+            payload,_=self.pending[0]
+            self.start(payload)
     def poll(self,profile):
         if self.config and profile!=self.config[3]:self.off()
-        try:gen,d=self.results.get_nowait()
+        try:gen,d,payload=self.results.get_nowait()
         except queue.Empty:pass
         else:
             self.busy=False
             if gen==self.generation:
+                if payload is not None and self.pending and self.pending[0][0]['id']==payload['id']:
+                    _,attempts=self.pending[0]
+                    if d is not None or attempts>=2:
+                        self.pending.popleft()
+                    else:
+                        self.pending[0]=(payload,attempts+1)
+                    self.retry_at=time.monotonic()+(15 if d is None else 5.2)
                 if d is None:
                     self.status='Kapcsolati hiba. Helyi tanulás aktív.'
                     self.current=None
@@ -98,7 +118,8 @@ class Link:
                     self.status=f"{d['rod']} · közös eredmény: {d['wins']} siker / {d['total']} fogás"
                     if self.use and d['model']!=self.current:
                         self.previous,self.current=self.current,d['model']
-        if self.config and time.monotonic()>=self.next:self.start(None)
+        self.flush()
+        if self.config and not self.pending and time.monotonic()>=self.next:self.start(None)
     def rollback(self):
         self.generation+=1
         self.current,self.previous=self.previous,None

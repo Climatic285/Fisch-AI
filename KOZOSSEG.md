@@ -1,4 +1,4 @@
-# Fisch AI 1.3.0 Beta • Közösségi tanulás
+# Fisch AI 1.3.1 Beta • Közösségi tanulás
 
 Az alapbeállítás helyi. A szolgáltatás külön indítható, az alkalmazás nem csatlakozik magától. A telepítő nem tartalmaz nyilvános szervercímet, közös kulcsot vagy valódi felhasználói adatokat.
 
@@ -12,7 +12,7 @@ Az alapbeállítás helyi. A szolgáltatás külön indítható, az alkalmazás 
 
 ## Mit osztasz meg?
 
-A lekérés a kiválasztott bot típusát és a hitelesítéshez szükséges kulcsot küldi. Megosztáskor csak a bekapcsolás után kezdett, legalább 12 érvényes mintás, megerősített siker vagy veszteség kerülhet a szerverre. A csomag fogásonként véletlen azonosítót, bottípust, eredményt, kézi vagy automatikus módot és 18 összesített szavazatot tartalmaz. Nincs kép, Roblox-név, helyi profilnév vagy teljes mozgássor. A szerver a kulcshoz rendelt álnevet és a beérkezés idejét tárolja. A kapcsolat IP-címe a kiszolgáló számára látható lehet. A rendszer nem anonim. A helyi eredményjavítás nem módosítja a már elküldött adatot. Foglalt kapcsolatnál vagy hálózati hibánál egy fogás kimaradhat. Visszamenőleges feltöltés nincs.
+A lekérés a kiválasztott bot típusát és a hitelesítéshez szükséges kulcsot küldi. Megosztáskor csak a bekapcsolás után kezdett, legalább 12 érvényes mintás, megerősített siker vagy veszteség kerülhet a szerverre. A csomag fogásonként véletlen azonosítót, bottípust, eredményt, kézi vagy automatikus módot és 18 összesített szavazatot tartalmaz. Nincs kép, Roblox-név, helyi profilnév vagy teljes mozgássor. A szerver a kulcshoz rendelt álnevet és a beérkezés idejét tárolja. A kapcsolat IP-címe a kiszolgáló számára látható lehet. A rendszer nem anonim. A helyi eredményjavítás nem módosítja a már elküldött adatot. A várakozó fogások legfeljebb 120 elemű memóriasorba kerülnek; átmeneti hibánál legfeljebb két újrapróbálkozás történik ugyanazzal az azonosítóval. Kikapcsoláskor, profilváltáskor vagy kilépéskor a sor törlődik. Tartós hiba vagy megtelt sor esetén adat kimaradhat. Visszamenőleges feltöltés nincs.
 
 ## Mit tanul?
 
@@ -25,3 +25,16 @@ A táblát ötpercenként és feltöltés után frissítjük. Ha a helyi neurál
 A 127.0.0.1 mindig a saját géped. Közös használathoz egy üzemeltetőnek egyetlen szervert kell futtatnia, előtte HTTPS fordított proxyval. A 8765-ös port maradjon kizárólag helyi. Csak a POST /v1 útvonalat engedélyezd, állíts be forgalomkorlátot és tiltsd a kulcsok, kéréstartalmak és IP-címek naplózását. A kliens a HTTPS alapcímet várja útvonal nélkül. A keys.json fájlba résztvevőnként külön véletlen álnevet és egyedi kulcsot írj, majd indítsd újra a szervert. Új kulcs a Python secrets.token_urlsafe(32) függvényével készíthető. Ne kerüljön a kulcsfájl vagy az adatbázis GitHubra.
 
 A kiszolgáló kulcsonként percenként 12 feltöltést fogad, az ismétlődő azonosítókat kiszűri. A hitelesítés nem bizonyítja, hogy egy minta valódi. A 30 napnál régebbi sorok a következő érvényes kéréskor törlődnek. Az üzemeltető a szerver leállítása után törölheti az adott résztvevő sorait a catches táblából a slot mező alapján, és visszavonhatja a kulcsot. A már letöltött táblák a következő frissítésig megmaradhatnak. Nyilvános szolgáltatás előtt külön adatvédelmi és biztonsági felülvizsgálat szükséges.
+
+## Résztvevők kezelése (1.3.1)
+
+A szervert előbb állítsd le. A következő parancsok a szerver gépén futnak a projekt mappájából. A Windows telepítőben a FischCommunity.exe ugyanazokat az argumentumokat elfogadja.
+
+```bash
+python community_server.py --add guest_a
+python community_server.py --list
+```
+
+A hozzáadás a terminálon egyszer megjeleníti az új titkos kulcsot. A listázás csak az álneveket mutatja. A kulcsokat egyenként, biztonságos csatornán add át. A proxyhoz regisztrált domain és HTTPS szükséges. A szerver újraindítása után az új kulcs használható. Ha valaki visszavonja a hozzájárulását, a `--revoke guest_a --purge` parancs leállított szervernél eltávolítja a kulcsot és az adott álnév tárolt mintáit. A már letöltött modell a kliens következő frissítéséig megmaradhat.
+
+A szerver nem része a GitHub Actions buildkörnyezetének. A program folyamatos eléréséhez ténylegesen működő, közösen elérhető HTTPS-kiszolgáló kell. Az alapértelmezett helyi cím csak a saját gépen érhető el.

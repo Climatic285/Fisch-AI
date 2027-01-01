@@ -69,3 +69,38 @@ class Community(unittest.TestCase):
                 self.assertEqual(exchange(url,'a'*25,self.rod,self.p)['total'],1)
                 self.assertEqual(exchange(url,'a'*25,self.rod,None)['wins'],1)
             finally:server.shutdown()
+    def test_pending_and_retry(self):
+        import threading
+        ready=threading.Event()
+        release=threading.Event()
+        def transport(url,key,rod,payload):
+            if payload is None:
+                ready.set();release.wait(2)
+                return self.db.process('a',dict(rod=rod))
+            return self.db.process('a',payload)
+        l=Link(transport);l.configure('http://127.0.0.1:8765','a'*24,self.rod,self.c.profile,True,True)
+        self.assertTrue(ready.wait(1))
+        l.submit(self.c,'one','confirmed_success',True)
+        self.assertEqual(len(l.pending),1)
+        release.set()
+        for i in range(100):
+            l.poll(self.c.profile)
+            if not l.busy and not l.pending:break
+            time.sleep(.005)
+        self.assertEqual(self.db.process('a',dict(rod=self.rod))['total'],1)
+        l.off();self.assertEqual(len(l.pending),0)
+    def test_participants(self):
+        import tempfile,json
+        from community_server import add_participant,read_keys,revoke_participant,Store
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/'keys.json';f.write_text('{}')
+            a=add_participant(f,'guest_a');b=add_participant(f,'guest_b')
+            self.assertNotEqual(a,b)
+            with self.assertRaises(ValueError):add_participant(f,'guest_a')
+            p=Path(d)/'data.sqlite3';s=Store(p)
+            s.process('guest_a',self.p)
+            s.process('guest_b',dict(self.p,id=uuid.uuid4().hex))
+            s.db.close()
+            revoke_participant(f,p,'guest_a',True)
+            self.assertEqual(list(read_keys(f)),['guest_b'])
+            s=Store(p);self.assertEqual(s.process('guest_b',dict(rod=self.rod))['total'],1);s.db.close()
