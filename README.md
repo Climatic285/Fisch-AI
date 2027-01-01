@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/Climatic285/Fisch-AI/releases"><strong>↓ Downloads / Releases</strong></a>
   &nbsp;·&nbsp; <a href="https://github.com/Climatic285/Fisch-AI/archive/refs/heads/main.zip">Python source</a>
-  &nbsp;·&nbsp; <a href="https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI_v1.5.0_tutorial.mp4">Tutorial MP4</a>
+  &nbsp;·&nbsp; <a href="https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_v1.5.1_tutorial.mp4">Tutorial MP4</a>
   &nbsp;·&nbsp; <a href="VALTOZASNAPLO.md">Changelog</a>
   &nbsp;·&nbsp; <a href="https://github.com/Climatic285/Fisch-AI/actions">Builds</a>
 </p>
@@ -17,17 +17,15 @@ A Fisch AI a Roblox ablakában képernyő alapján követi a SHAKE és REEL áll
 
 ### Letöltés
 
-Az új v1.5.1 forrása elérhető; a kész csomagok a [Releases](https://github.com/Climatic285/Fisch-AI/releases) oldalra kerülnek a build után. Az alábbi v1.5.0 kiadás a jelenlegi ellenőrzött letöltés.
-
-A **[v1.5.0 Beta](https://github.com/Climatic285/Fisch-AI/releases/tag/v1.5.0)** kiadás mindhárom platformon elkészült.
+A **[v1.5.1 Beta](https://github.com/Climatic285/Fisch-AI/releases/tag/v1.5.1)** kiadás mindhárom platformon elkészült.
 
 | Rendszer | Letöltés | Ellenőrzés |
 | --- | --- | --- |
-| Windows x64 | [**EXE telepítő**](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI_Setup_v1.5.0.exe) | ✅ Build, önellenőrzés, felületpróba |
-| macOS, Apple Silicon (M-sorozat) | [**DMG**](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-arm64.dmg) · [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-arm64.zip) | ✅ Build, önellenőrzés, felületpróba, DMG ellenőrzése |
-| macOS, Intel | [**DMG**](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-x86_64.dmg) · [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-x86_64.zip) | ✅ Build, önellenőrzés, felületpróba, DMG ellenőrzése |
+| Windows x64 | [**EXE telepítő**](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_Setup_v1.5.1.exe) | ✅ Build, önellenőrzés, felületpróba |
+| macOS, Apple Silicon (M-sorozat) | [**DMG**](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-arm64.dmg) · [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-arm64.zip) | ✅ Build, önellenőrzés, felületpróba, DMG ellenőrzése |
+| macOS, Intel | [**DMG**](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-x86_64.dmg) · [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-x86_64.zip) | ✅ Build, önellenőrzés, felületpróba, DMG ellenőrzése |
 
-[SHA-256 ellenőrzőösszegek](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/SHA256SUMS.txt) · [Sikeres GitHub build (mindhárom platform)](https://github.com/Climatic285/Fisch-AI/actions/runs/53146949430)
+[SHA-256 ellenőrzőösszegek](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/SHA256SUMS.txt) · [Sikeres GitHub build (mindhárom platform)](https://github.com/Climatic285/Fisch-AI/actions/runs/53149919394)
 
 A Windows EXE közvetlenül letölthető, nem kell ZIP-et kibontani vagy Pythont telepíteni. A Mac-alkalmazások nem rendelkeznek Apple Developer ID-val vagy notarizálással. A Windows telepítő aláíratlan. A tényleges Roblox-játékvezérlést és a telepítést végfelhasználói gépen még külön tesztelni kell.
 
@@ -40,7 +38,7 @@ A Windows EXE közvetlenül letölthető, nem kell ZIP-et kibontani vagy Pythont
 | macOS-kompatibilitás | ✅ Intel és Apple Silicon csomagok; élő játékteszt még szükséges |
 | Közös AI-tanulás | 🟡 Helyi szerver, választható megosztás, résztvevői kulcsok; központi HTTPS-szerver még nincs |
 
-A [build futás](https://github.com/Climatic285/Fisch-AI/actions/runs/53146949430) mindhárom platformon 183 tesztet sikeresen végrehajtott. Ezek nem jelentenek garantált, hibamentes működést az élő játékban.
+A [build futás](https://github.com/Climatic285/Fisch-AI/actions/runs/53149919394) mindhárom platformon 198 tesztet sikeresen végrehajtott. A Windows CI-n a csendes telepítés és az azonos verzió újratelepítése adatmegőrzéssel is sikeres volt. Ezek nem jelentenek garantált, hibamentes működést az élő játékban, és nem igazolják a teljes automatikus frissítési láncot valós felhasználói gépen.
 
 ### Újdonságok az 1.5.1-ben
 
@@ -65,10 +63,9 @@ A [build futás](https://github.com/Climatic285/Fisch-AI/actions/runs/5314694943
 
 ### Oktatóvideó
 
-**1 perc 15 másodperc, Full HD MP4, magyar feliratokkal.** Az alkalmazás valódi bemutatófelületét mutatja be (nem élő játékfelvétel). Botválasztás, START, STOP, kézi tanítás, promptok és haladó beállítások.
+**1 perc 4 másodperc, Full HD MP4, magyar feliratokkal.** Az alkalmazás valódi bemutatófelületét mutatja be (nem élő játékfelvétel). Botválasztás, START, STOP, kézi tanítás, promptok és haladó beállítások.
 
-- [**Oktatóvideó letöltése – MP4**](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI_v1.5.0_tutorial.mp4).
-- [Elkészült videó build-artifactja](https://github.com/Climatic285/Fisch-AI/actions/runs/53146949430/artifacts/18404887315) (bejelentkezés szükséges, időkorlátos ZIP).
+- [**Oktatóvideó letöltése – MP4**](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_v1.5.1_tutorial.mp4).
 - [Írásos útmutató](UTMUTATO.md).
 
 ### Első indítás
@@ -109,10 +106,10 @@ Frissítés előtt készíts másolatot a mentési mappáról. Windows: `%LOCALA
 
 ## English
 
-Fisch AI detects SHAKE and REEL in the Roblox window and can learn from manual play. Its interface is Hungarian. Version 1.5.1 adds opt-in unattended updates on supported installations; install v1.5.1 manually once. Full real-device upgrades remain unverified. Version 1.5.0 introduced four simplified tabs and includes the 222-name rod catalog, geometry-based reel detection and optional update checks with verified package downloads. [Hungarian tutorial video](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI_v1.5.0_tutorial.mp4). Special action automation and live gameplay are not yet verified.
+Fisch AI detects SHAKE and REEL in the Roblox window and can learn from manual play. Its interface is Hungarian. Version 1.5.1 adds opt-in unattended updates on supported installations; install v1.5.1 manually once. Full real-device upgrades remain unverified. Version 1.5.0 introduced four simplified tabs and includes the 222-name rod catalog, geometry-based reel detection and optional update checks with verified package downloads. [Hungarian tutorial video](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_v1.5.1_tutorial.mp4). Special action automation and live gameplay are not yet verified.
 
-- **Windows x64:** [Download EXE installer](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI_Setup_v1.5.0.exe). Python is bundled.
-- **macOS:** Apple Silicon [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-arm64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-arm64.zip); Intel [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-x86_64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-x86_64.zip). Open the DMG or extract the macOS app ZIP. See the [Mac guide](MAC.md). Both Mac architectures passed build, launch, GUI and disk image checks.
+- **Windows x64:** [Download EXE installer](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_Setup_v1.5.1.exe). Python is bundled.
+- **macOS:** Apple Silicon [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-arm64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-arm64.zip); Intel [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-x86_64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-x86_64.zip). Open the DMG or extract the macOS app ZIP. See the [Mac guide](MAC.md). Both Mac architectures passed build, launch, GUI and disk image checks.
 - Start with calibration and leave automatic mouse and keyboard permissions off. F6 observes manual play, F7 runs an approved plan, F8 starts fishing mode and F9 stops.
 - Community sharing is opt-in. The local server can be tested now. A shared HTTPS server still needs deployment. See [community setup](KOZOSSEG.md).
 - [Source build](BUILD.md) · [Mac build](MAC.md) · [Actions](https://github.com/Climatic285/Fisch-AI/actions)
@@ -121,10 +118,10 @@ Installers are not commercially signed or notarized. Live gameplay remains unver
 
 ## Русский
 
-Fisch AI распознаёт SHAKE и REEL в окне Roblox и может учиться на ручной игре. Интерфейс на венгерском языке. В версии 1.5.1 добавлено автоматическое обновление с явным согласием. Первую установку 1.5.1 нужно выполнить вручную. Полное обновление на устройстве пользователя ещё не проверено. В версии 1.5.0 интерфейс упрощён до четырёх вкладок; сохранены каталог из 222 названий удочек, распознавание по геометрии и опциональная проверка обновлений. [Видеоинструкция на венгерском](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI_v1.5.0_tutorial.mp4). Автоматизация особых действий ещё не проверена.
+Fisch AI распознаёт SHAKE и REEL в окне Roblox и может учиться на ручной игре. Интерфейс на венгерском языке. В версии 1.5.1 добавлено автоматическое обновление с явным согласием. Первую установку 1.5.1 нужно выполнить вручную. Полное обновление на устройстве пользователя ещё не проверено. В версии 1.5.0 интерфейс упрощён до четырёх вкладок; сохранены каталог из 222 названий удочек, распознавание по геометрии и опциональная проверка обновлений. [Видеоинструкция на венгерском](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_v1.5.1_tutorial.mp4). Автоматизация особых действий ещё не проверена.
 
-- **Windows x64:** [Скачать EXE](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI_Setup_v1.5.0.exe). Python входит в комплект.
-- **macOS:** Apple Silicon [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-arm64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-arm64.zip); Intel [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-x86_64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.0/FischAI-1.5.0-x86_64.zip). Откройте DMG или распакуйте ZIP приложения. См. [руководство](MAC.md). Сборка, запуск, проверка интерфейса и образа диска прошли на обеих архитектурах.
+- **Windows x64:** [Скачать EXE](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI_Setup_v1.5.1.exe). Python входит в комплект.
+- **macOS:** Apple Silicon [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-arm64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-arm64.zip); Intel [DMG](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-x86_64.dmg) / [ZIP](https://github.com/Climatic285/Fisch-AI/releases/download/v1.5.1/FischAI-1.5.1-x86_64.zip). Откройте DMG или распакуйте ZIP приложения. См. [руководство](MAC.md). Сборка, запуск, проверка интерфейса и образа диска прошли на обеих архитектурах.
 - Сначала проверьте распознавание без автоматического управления. F6 — наблюдение, F7 — утверждённый план, F8 — рыбалка, F9 — остановка.
 - Обмен данными добровольный. Локальный сервер доступен для проверки. Общий HTTPS-сервер ещё не развёрнут. [Настройка](KOZOSSEG.md).
 - [Сборка Windows](BUILD.md) · [Сборка Mac](MAC.md) · [Actions](https://github.com/Climatic285/Fisch-AI/actions)
