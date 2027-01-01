@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://github.com/Climatic285/Fisch-AI/releases"><strong>↓ Downloads / Releases</strong></a>
   &nbsp;·&nbsp; <a href="https://github.com/Climatic285/Fisch-AI/archive/refs/heads/main.zip">Python source</a>
+  &nbsp;·&nbsp; <a href="#oktatóvideó">Tutorial</a>
   &nbsp;·&nbsp; <a href="VALTOZASNAPLO.md">Changelog</a>
   &nbsp;·&nbsp; <a href="https://github.com/Climatic285/Fisch-AI/actions">Builds</a>
 </p>
@@ -15,6 +16,8 @@
 A Fisch AI a Roblox ablakában képernyő alapján követi a SHAKE és REEL állapotokat. Kézi horgászatból is tanulhat, és külön horgászbotprofilokat kezel. A kezelőfelület magyar.
 
 ### Letöltés
+
+Az új **v1.5.0** forráskódja elérhető; a [csomagolási folyamat](https://github.com/Climatic285/Fisch-AI/actions/runs/53146949430) állapota a GitHubon követhető. A kiadás elkészültekor az új telepítők és a videó a [Releases](https://github.com/Climatic285/Fisch-AI/releases) oldalra kerülnek.
 
 A **[v1.4.0 Beta](https://github.com/Climatic285/Fisch-AI/releases/tag/v1.4.0)** kiadás mindhárom platformon elkészült.
 
@@ -43,7 +46,7 @@ A [build futás](https://github.com/Climatic285/Fisch-AI/actions/runs/5307464228
 
 - Négy fő fül: **Horgászat, AI, Prompt, Beállítások**. A gyakori műveletek rögtön elérhetők, a haladó lehetőségek összecsukhatók.
 - Egyszerű botválasztás és START / STOP / Tanulj tőlem közvetlenül a kezdőlapon.
-- Magyar feliratos oktatóvideó készül a demófelületről a GitHub build során.
+- Magyar feliratos oktatóvideó készült a demófelületről a GitHub build során.
 
 ### Az 1.4.0-ban bevezetett funkciók
 
@@ -51,6 +54,14 @@ A [build futás](https://github.com/Climatic285/Fisch-AI/actions/runs/5307464228
 - Többféle színű, geometriailag megfelelő horgászcsík felismerése független képi megerősítéssel. A különleges botképességek (például Soul Judgement) automatikus aktiválása még nem igazolt.
 - A Beállításokban kikapcsolható, automatikus GitHub-kiadáskeresés és napi wiki-adatfrissítés. SHA-256-tal ellenőrzött csomagletöltés, majd kézi telepítés. A meglévő tanulási adatok megmaradnak.
 - A helyi közösségi szerver új botlistát kezel. Közös nyilvános HTTPS-szerver még nincs.
+
+### Oktatóvideó
+
+**1 perc 15 másodperc, Full HD MP4, magyar feliratokkal.** Az alkalmazás valódi bemutatófelületét mutatja be (nem élő játékfelvétel). Botválasztás, START, STOP, kézi tanítás, promptok és haladó beállítások.
+
+- [Oktatóvideó a kiadások között](https://github.com/Climatic285/Fisch-AI/releases) (a v1.5.0 közzététele után: `FischAI_v1.5.0_tutorial.mp4`).
+- [Elkészült videó build-artifactja](https://github.com/Climatic285/Fisch-AI/actions/runs/53146949430/artifacts/18404887315) (bejelentkezés szükséges, időkorlátos ZIP).
+- [Írásos útmutató](UTMUTATO.md).
 
 ### Első indítás
 
