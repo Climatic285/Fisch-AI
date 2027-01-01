@@ -90,6 +90,8 @@ A program kezelőfelülete elrejthető, a Robloxnak vezérlés közben előtérb
 
 ### Közösségi tanulás
 
+A [PythonAnywhere WSGI-adapter és telepítési útmutató](hosting/README.md) elkészült az egyéni kulcsos zárt próbához. Az ingyenes hosztoló a saját hozzáférési naplóiban IP-címeket rögzíthet; nyilvános, korlátlan adatgyűjtést még nem nyitunk meg. A szerver címe csak sikeres telepítés után jelenik meg.
+
 Az új fogások megosztása és a közös modell használata külön választható. A megosztás alapból ki van kapcsolva. A helyi szerver és a résztvevők kulcskezelése elérhető. Több géphez közösen elérhető HTTPS-szerver szükséges, amely jelenleg nincs üzembe helyezve. [Közösségi útmutató](KOZOSSEG.md).
 
 ### Helyi összeállítás

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.cpu/
+build/
+dist/
+.env
+.env.*
+keys.json
+data.sqlite3
+data.sqlite3-*
+.fisch-community/
+.fisch-community-host/
