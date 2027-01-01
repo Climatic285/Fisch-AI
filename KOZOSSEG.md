@@ -1,4 +1,4 @@
-# Fisch AI 1.4.0 Beta • Közösségi tanulás
+# Fisch AI 1.5.0 Beta • Közösségi tanulás
 
 Az alapbeállítás helyi. A szolgáltatás külön indítható, az alkalmazás nem csatlakozik magától. A telepítő nem tartalmaz nyilvános szervercímet, közös kulcsot vagy valódi felhasználói adatokat.
 
@@ -6,7 +6,7 @@ Az alapbeállítás helyi. A szolgáltatás külön indítható, az alkalmazás 
 
 1. A telepítés után a Start menüből indítsd a **Fisch AI helyi szerver** programot. Hagyd nyitva a konzolt. Forrásból a megfelelő parancs a projekt gyökerében a `python community_server.py`.
 2. Nyisd meg a `%USERPROFILE%\.fisch-community\keys.json` fájlt. A local mező idézőjelek közötti értékét másold ki. Tartsd titokban, ne küldd el chatben. Az adatbázis ugyanitt a data.sqlite3.
-3. A Fisch AI-ban válaszd ki a helyi botprofilt, majd az adatkezelési oldalon hagyd meg a http://127.0.0.1:8765 címet. Illeszd be a kulcsot, és válaszd ki a tényleges horgászbotot. A béta a mellékelt wiki-katalógus 222 botnevét ismeri; az újabb botokhoz a kiszolgáló listáját is frissíteni kell.
+3. A Fisch AI-ban válaszd ki a helyi botprofilt, majd a Beállítások → Haladó beállítások → Adatkezelés / közösség oldalon hagyd meg a http://127.0.0.1:8765 címet. Illeszd be a kulcsot, és válaszd ki a tényleges horgászbotot. A béta a mellékelt wiki-katalógus 222 botnevét ismeri; az újabb botokhoz a kiszolgáló listáját is frissíteni kell.
 4. Válaszd ki a megosztást és/vagy a közös modell használatát. Szünetben kattints az **Alkalmazás** gombra. A nulla fogást mutató számláló is sikeres kapcsolat. A megosztáshoz a helyi mintagyűjtésnek is működnie kell.
 5. A **Kapcsolat bontása** törli a kulcsot a beviteli mezőből és leállítja az új kéréseket. A már elküldött kérés beérkezhet. A szervert a konzolban Ctrl+C állítja le.
 

@@ -80,7 +80,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     button(permanent,'Kilépés',lambda:close()).pack(side='right')
     label(permanent,'',11,TEAL,PANEL2,True,textvariable=live_mode).pack(side='left',padx=14)
     shell=frame(root,BG);shell.pack(fill='both',expand=True)
-    side=frame(shell,'#0e1627',width=210);side.pack(side='left',fill='y');side.pack_propagate(False)
+    side=frame(shell,'#0e1627',width=182);side.pack(side='left',fill='y');side.pack_propagate(False)
     content=frame(shell,BG);content.pack(side='left',fill='both',expand=True,padx=22,pady=18)
     logo=frame(side,'#0e1627');logo.pack(fill='x',padx=20,pady=(10,8));label(logo,'FISCH',22,TEAL,'#0e1627',True).pack(anchor='w');label(logo,'CONTROL CENTER',9,SUB,'#0e1627',True).pack(anchor='w')
     nav=frame(side,'#0e1627');nav.pack(fill='x',padx=12)
@@ -89,10 +89,16 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         for f in pages.values():f.pack_forget()
         pages[name].pack(fill='both',expand=True)
         selection.set(name);viewport.yview_moveto(0)
-        for k,b in nav_buttons.items():b.configure(bg=PANEL2 if k==name else '#0e1627',fg=TEAL if k==name else SUB)
-    for key,text in [('dashboard','Áttekintés'),('prompt','AI Prompt'),('learning','Fogások'),('neural','Modelltanítás'),('research','Taktikakereső'),('data','Adatkezelés'),('settings','Beállítások'),('logs','Napló')]:
+        primary={'learning':'neural','research':'settings','data':'settings','logs':'settings'}.get(name,name)
+        for k,b in nav_buttons.items():b.configure(bg=PANEL2 if k==primary else '#0e1627',fg=TEAL if k==primary else SUB)
+    for key,text in [('dashboard','Horgászat'),('neural','AI'),('prompt','Prompt'),('settings','Beállítások')]:
         b=tk.Button(nav,text=text,command=lambda k=key:show(k),font=('Segoe UI',11,'bold'),anchor='w',padx=15,pady=5,bg='#0e1627',fg=SUB,activebackground=PANEL2,activeforeground=TEXT,bd=0,highlightthickness=0,cursor='hand2');b.pack(fill='x',pady=3);nav_buttons[key]=b
-    foot=frame(side,'#0e1627');foot.pack(side='bottom',fill='x',padx=18,pady=22);label(foot,'F6   Tanulj tőlem',10,SUB,'#0e1627').pack(anchor='w',pady=3);label(foot,'F7   Prompt indítása',10,SUB,'#0e1627').pack(anchor='w',pady=3);label(foot,'F8   Horgászat',10,SUB,'#0e1627').pack(anchor='w',pady=3);label(foot,'F9   Vészleállítás',10,RED,'#0e1627',True).pack(anchor='w',pady=3);button(foot,'Háttérbe',lambda:hide_window()).pack(fill='x',pady=(7,3));button(foot,'Kilépés',lambda:close()).pack(fill='x',pady=3);label(foot,f'v{VERSION} · Beta',9,SUB,'#0e1627').pack(anchor='w',pady=(7,0))
+    foot=frame(side,'#0e1627');foot.pack(side='bottom',fill='x',padx=14,pady=14)
+    label(foot,'F6  Tanulj tőlem',10,SUB,'#0e1627').pack(anchor='w',pady=3)
+    label(foot,'F8  Horgászat',10,SUB,'#0e1627').pack(anchor='w',pady=3)
+    label(foot,'F9  Vészleállítás',10,RED,'#0e1627',True).pack(anchor='w',pady=3)
+    button(foot,'Háttérbe',lambda:hide_window()).pack(fill='x',pady=(7,3))
+    label(foot,f'v{VERSION} · Beta',9,SUB,'#0e1627').pack(anchor='w',pady=(7,0))
     viewport=tk.Canvas(content,bg=BG,highlightthickness=0)
     vs=ttk.Scrollbar(content,orient='vertical',command=viewport.yview);vs.pack(side='right',fill='y')
     hs=ttk.Scrollbar(content,orient='horizontal',command=viewport.xview);hs.pack(side='bottom',fill='x')
@@ -101,7 +107,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     content.bind('<Configure>',lambda e:viewport.configure(scrollregion=viewport.bbox('all')))
     viewport.bind('<Configure>',lambda e:viewport.itemconfigure(inner,width=max(e.width,content.winfo_reqwidth())))
     root.bind('<MouseWheel>',lambda e:viewport.yview_scroll(-int(e.delta/120),'units'))
-    hero=tk.Canvas(content,height=110,bg='#102135',highlightthickness=0);hero.pack(fill='x',pady=(0,16));hero.bind('<Configure>',lambda e:None)
+    hero=tk.Canvas(content,height=86,bg='#102135',highlightthickness=0);hero.pack(fill='x',pady=(0,16));hero.bind('<Configure>',lambda e:None)
     phase=0.;rng=random.Random(28);particles=[(rng.random(),rng.random(),rng.uniform(.003,.015),rng.randint(2,4)) for i in range(34)]
     def animate():
         nonlocal phase
@@ -118,7 +124,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         for px,py,speed,r in particles:
             x=(px+phase*speed)%1*w;y=py*h+5*math.sin(phase*1.6+px*10);hero.create_oval(x-r,y-r,x+r,y+r,fill='#285d70' if r<4 else '#3f8d93',outline='',tags='animated')
         hero.create_rectangle(0,0,min(w*.53,430),h,fill='#102135',outline='',stipple='gray50',tags='animated')
-        hero.create_text(24,28,text='Fisch AI',font=('Segoe UI',25,'bold'),fill=TEXT,anchor='nw',tags='animated');hero.create_text(26,76,text='Adaptív vezérlés és neurális tanulás',font=('Segoe UI',11),fill=SUB,anchor='nw',tags='animated')
+        hero.create_text(22,16,text='Fisch AI',font=('Segoe UI',23,'bold'),fill=TEXT,anchor='nw',tags='animated');hero.create_text(24,57,text='Horgászat és AI-tanulás',font=('Segoe UI',11),fill=SUB,anchor='nw',tags='animated')
         hero.create_text(w-22,27,text='BEMUTATÓ' if demo else ('KÖZÖSSÉGI MÓD' if link.config else 'HELYI ÜZEMMÓD'),fill=TEAL,font=('Segoe UI',9,'bold'),anchor='ne',tags='animated')
         root.after(42,animate)
     body=frame(content,BG);body.pack(fill='both',expand=True)
@@ -152,21 +158,38 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         c=frame(parent,PANEL,highlightbackground=LINE,highlightthickness=1);label(c,title,11,SUB,bold=True).pack(anchor='w',padx=18,pady=(15,7));return c
     def stat(parent,title,var):
         c=card(parent,title);c.pack(side='left',fill='both',expand=True,padx=(0,8));label(c,'',25,TEAL,bold=True,textvariable=var).pack(anchor='w',padx=18,pady=(0,15));return c
-    overview=pages['dashboard'];row=frame(overview,BG);row.pack(fill='x');stat(row,'Felismerés',detect);stat(row,'Bizalmi érték',confidence);stat(row,'Becsült fogások',cycles)
-    live=card(overview,'Élő állapot');live.pack(fill='x',pady=(15,12));label(live,'',23,TEXT,bold=True,textvariable=status).pack(anchor='w',padx=18,pady=(0,4));label(live,'',10,SUB,textvariable=description,wraplength=550,justify='left').pack(anchor='w',padx=18,pady=(0,12));prog=ttk.Progressbar(live,maximum=100,style='Live.Horizontal.TProgressbar');prog.pack(fill='x',padx=18,pady=(0,14));check(live,'Automatikus horgászat (egér + SHAKE Enter)',enabled).pack(anchor='w',padx=18,pady=(0,4));label(live,'Kikapcsolva csak felismerési próba indul, egér- és billentyűparancs nélkül.',9,SUB).pack(anchor='w',padx=18,pady=(0,4));label(live,'',10,TEAL,textvariable=window_status,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=(0,10));r=frame(live);r.pack(fill='x',padx=18,pady=(0,17));start_button=button(r,'▶  START',lambda:request_start('fish'),True);start_button.pack(side='left');button(r,'STOP',lambda:stop('Kézi leállítás.')).pack(side='left',padx=10);button(r,'AI Prompt',lambda:show('prompt')).pack(side='left');observe_button=button(r,'Tanulj tőlem',lambda:request_start('observe'));observe_button.pack(side='left',padx=(8,0));button(r,'Roblox keresése',lambda:refresh_windows()).pack(side='left',padx=(8,0))
-    notes=card(overview,'Vezérlés');notes.pack(fill='x');label(notes,'F6 — megfigyelés    •    F7 — prompt    •    F8 — horgászat    •    F9 — azonnali leállítás',10,SUB,wraplength=620,justify='left').pack(anchor='w',padx=18,pady=(0,10));label(notes,'Roblox előtérben szükséges; a Fisch AI maradhat a háttérben.',10,WARN,wraplength=620,justify='left').pack(anchor='w',padx=18,pady=(0,4))
-    bgrow=frame(notes);bgrow.pack(fill='x',padx=15,pady=(0,7))
-    check(bgrow,'START után háttérbe',hide_after_start).pack(side='left')
-    check(bgrow,'X: háttérbe helyezés',hide_on_close).pack(side='left',padx=8)
-    check(notes,'Animáció',animation).pack(anchor='w',padx=15)
-    label(notes,'Az X elrejtheti az ablakot. Teljes leállításhoz válaszd a Kilépés gombot.',9,SUB).pack(anchor='w',padx=15)
-    label(notes,'',10,TEAL,textvariable=update_notice,wraplength=620).pack(anchor='w',padx=15,pady=(4,0))
-    button(notes,'Frissítések',lambda:show('settings')).pack(anchor='w',padx=15,pady=(2,7))
+    overview=pages['dashboard']
+    live=card(overview,'Horgászbot és indítás');live.pack(fill='x',pady=(0,12))
+    pr=frame(live);pr.pack(fill='x',padx=18,pady=(0,5))
+    label(pr,'Horgászbot:',10,SUB).pack(side='left')
+    profile_entry=ttk.Combobox(pr,textvariable=rod_profile,values=rod_catalog.choices(catalog),width=28)
+    profile_entry.pack(side='left',fill='x',expand=True,padx=8,ipady=6)
+    profile_entry.bind('<<ComboboxSelected>>',lambda e:switch_profile())
+    profile_entry.bind('<Return>',lambda e:switch_profile())
+    profile_button=button(pr,'Betöltés',lambda:switch_profile());profile_button.pack(side='left')
+    label(live,'',9,SUB,textvariable=rod_info,wraplength=620,justify='left').pack(anchor='w',padx=18,pady=(0,5))
+    rod_profile.trace_add('write',lambda *_:rod_info.set(rod_catalog.describe(catalog,rod_profile.get())))
+    check(live,'Automatikus horgászat engedélyezése',enabled).pack(anchor='w',padx=18,pady=(2,0))
+    label(live,'Kikapcsolva a START csak felismerési próbát indít.',9,SUB,wraplength=620).pack(anchor='w',padx=18,pady=(0,4))
+    r=frame(live);r.pack(fill='x',padx=18,pady=(3,12));main_actions=r
+    start_button=button(r,'▶  START',lambda:request_start('fish'),True);start_button.pack(side='left',fill='x',expand=True)
+    button(r,'STOP · F9',lambda:stop('Kézi leállítás.')).pack(side='left',padx=8)
+    observe_button=button(r,'Tanulj tőlem · F6',lambda:request_start('observe'));observe_button.pack(side='left')
+    state_card=card(overview,'Élő állapot');state_card.pack(fill='x',pady=(0,12))
+    label(state_card,'',23,TEXT,bold=True,textvariable=status).pack(anchor='w',padx=18,pady=(0,4))
+    label(state_card,'',10,SUB,textvariable=description,wraplength=620,justify='left').pack(anchor='w',padx=18,pady=(0,10))
+    prog=ttk.Progressbar(state_card,maximum=100,style='Live.Horizontal.TProgressbar');prog.pack(fill='x',padx=18,pady=(0,10))
+    label(state_card,'',10,TEAL,textvariable=window_status,wraplength=620,justify='left').pack(anchor='w',padx=18,pady=(0,12))
+    row=frame(overview,BG);row.pack(fill='x')
+    stat(row,'Felismerés',detect);stat(row,'Bizalom',confidence);stat(row,'Fogási ciklus',cycles)
+    label(overview,'Roblox előtérben · F9 bármikor leállítja a vezérlést.',9,WARN,BG,wraplength=650).pack(anchor='w',pady=7)
+    label(overview,'',9,TEAL,BG,textvariable=update_notice,wraplength=620).pack(anchor='w',pady=(0,5))
     # Prompt page
     prompt_page=pages['prompt'];pbox=card(prompt_page,'Utasítás');pbox.pack(fill='both',expand=True)
     prompt=tk.Text(pbox,height=4,wrap='word',bg=PANEL2,fg=TEXT,insertbackground=TEAL,selectbackground='#294f62',relief='flat',bd=0,padx=12,pady=10,font=('Segoe UI',12));prompt.pack(fill='x',padx=18,pady=(2,10));prompt.insert('1.0','Menj előre 3 másodpercet, majd jobbra 1 mp, ugorj, horgássz 1 halat.')
     erow=frame(pbox);erow.pack(fill='x',padx=18,pady=(0,5))
     for value,txt in [('offline','Offline magyar/angol'),('ollama','Ollama helyi AI')]:tk.Radiobutton(erow,text=txt,variable=engine,value=value,bg=PANEL,fg=TEXT,activebackground=PANEL,activeforeground=TEXT,selectcolor=PANEL2,highlightthickness=0).pack(side='left',padx=(0,10))
+    check(pbox,'Mozgás engedélyezése (WASD és ugrás)',keys_enabled).pack(anchor='w',padx=18,pady=(0,4))
     r=frame(pbox);r.pack(fill='x',padx=18,pady=(3,8));button(r,'Terv készítése',lambda:prepare_plan(),True).pack(side='left');button(r,'Terv jóváhagyása',lambda:arm()).pack(side='left',padx=8);prompt_start_button=button(r,'▶ START',lambda:request_start('prompt'));prompt_start_button.pack(side='left');button(r,'Törlés',lambda:clear_plan()).pack(side='right')
     label(pbox,'',10,TEAL,textvariable=plan_state,wraplength=610,justify='left').pack(anchor='w',padx=18,pady=(0,7));label(pbox,'Tervezett lépések',10,SUB,bold=True).pack(anchor='w',padx=18)
     plan_view=tk.Listbox(pbox,height=5,bg=PANEL2,fg=TEXT,selectbackground=LINE,selectforeground=TEXT,bd=0,highlightthickness=0,font=('Segoe UI',11));plan_view.pack(fill='both',expand=True,padx=18,pady=(5,10));label(pbox,'Jóváhagyás után START, vagy F7 a Roblox ablakban.',10,SUB,wraplength=620,justify='left').pack(anchor='w',padx=18,pady=(0,14))
@@ -187,29 +210,30 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     teach_button=button(teach_row,'▶ TANULJ TŐLEM',lambda:request_start('observe'),True);teach_button.pack(side='left')
     button(teach_row,'STOP / F9',lambda:stop('Megfigyelés leállítva.')).pack(side='left',padx=8)
     label(teach,'',10,TEAL,textvariable=observe_info,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=(0,12))
-    net=card(neural_page,'Neurális modell');net.pack(fill='both',expand=True)
-    pr=frame(net);pr.pack(fill='x',padx=18,pady=(0,5));label(pr,'Horgászbot profil:',10,SUB).pack(side='left')
-    profile_entry=ttk.Combobox(pr,textvariable=rod_profile,values=rod_catalog.choices(catalog),width=26)
-    profile_entry.pack(side='left',padx=8,ipady=6)
-    profile_entry.bind('<<ComboboxSelected>>',lambda e:switch_profile())
-    profile_button=button(pr,'Betöltés',lambda:switch_profile());profile_button.pack(side='left')
-    label(net,'',10,TEAL,textvariable=rod_info,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=4)
-    label(net,'',9,SUB,textvariable=catalog_status).pack(anchor='w',padx=18)
-    button(net,'Wiki-adatok frissítése',lambda:start_update('catalog')).pack(anchor='w',padx=18,pady=4)
-    label(net,'Másik bot választásakor külön profil töltődik be. Ismeretlen bot nevét kézzel is beírhatod.',9,SUB,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=(0,4))
-    rod_profile.trace_add('write',lambda *_:rod_info.set(rod_catalog.describe(catalog,rod_profile.get())))
-    label(net,'',11,TEAL,bold=True,textvariable=ai_status,wraplength=650).pack(anchor='w',padx=18,pady=(5,2))
+    net=card(neural_page,'Modell állapota');net.pack(fill='x',pady=(0,8))
+    label(net,'',11,TEAL,bold=True,textvariable=ai_status,wraplength=650).pack(anchor='w',padx=18,pady=(0,4))
     label(net,'',10,SUB,textvariable=ai_detail,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=(0,4))
-    label(net,'',9,SUB,textvariable=ai_backend,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=(0,7))
-    optrow=frame(net);optrow.pack(fill='x',padx=14)
+    label(net,'',9,SUB,textvariable=ai_backend,wraplength=650,justify='left').pack(anchor='w',padx=18,pady=(0,6))
+    label(net,'',9,SUB,textvariable=catalog_status).pack(anchor='w',padx=18,pady=(0,3))
+    button(net,'Fogások és eredmények',lambda:show('learning')).pack(anchor='w',padx=18,pady=(0,10))
+    ai_advanced=tk.BooleanVar(value=False)
+    # Pack the actual disclosure separately; hidden controls retain their original values.
+    ai_toggle=check(neural_page,'Haladó AI-beállítások',ai_advanced);ai_toggle.configure(bg=BG,activebackground=BG);ai_toggle.pack(anchor='w',pady=4)
+    tuning=card(neural_page,'AI finomhangolás')
+    optrow=frame(tuning);optrow.pack(fill='x',padx=14)
     check(optrow,'Neurális rásegítés automatikus horgászatnál',neural_assist).pack(anchor='w')
     check(optrow,'PyTorch / CUDA tanító használata, ha elérhető',gpu_enabled).pack(anchor='w')
-    nbuttons=frame(net);nbuttons.pack(fill='x',padx=18,pady=(8,12))
+    check(optrow,'Mintagyűjtés a horgászat során',collect).pack(anchor='w')
+    check(optrow,'Háttértanítás',background).pack(anchor='w')
+    nbuttons=frame(tuning);nbuttons.pack(fill='x',padx=18,pady=(8,12))
     train_button=button(nbuttons,'Tanítás most',lambda:force_training());train_button.pack(side='left')
     simulation_button=button(nbuttons,'Szimulációs gyakorlás',lambda:simulate_training());simulation_button.pack(side='left',padx=8)
     button(nbuttons,'Modell visszaállítása',lambda:reset_neural()).pack(side='right')
-    check(net,'Mintagyűjtés a horgászat során',collect).pack(anchor='w')
-    check(net,'Háttértanítás',background).pack(anchor='w')
+    button(tuning,'Wiki-adatok frissítése',lambda:start_update('catalog')).pack(anchor='w',padx=18,pady=(0,10))
+    def toggle_ai(*_):
+        if ai_advanced.get():tuning.pack(fill='x',pady=4)
+        else:tuning.pack_forget()
+    ai_advanced.trace_add('write',toggle_ai)
     # Internet tactics always remain advice, never executable plans.
     research_page=pages['research'];search_card=card(research_page,'Taktikák a Roblox Fisch játékhoz');search_card.pack(fill='x')
     sr=frame(search_card);sr.pack(fill='x',padx=18,pady=(0,5));label(sr,'Téma:',10,SUB).pack(side='left')
@@ -319,9 +343,13 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         if f:write_json(Path(f),dict(version=VERSION,counts=learner.summary(),samples=coach.real_total,training=coach.trainings))
     button(data,'Névtelen diagnosztika mentése',diagnostic).pack(anchor='w',padx=14)
     # Settings page
-    settings=pages['settings'];sbox=card(settings,'Játékvezérlés');sbox.pack(fill='x');controls=frame(sbox);controls.pack(fill='x',padx=18,pady=(0,10));check(controls,'Automatikus horgászat (egér + SHAKE Enter)',enabled).pack(anchor='w',pady=3);check(controls,'Automatikus billentyűvezérlés (WASD és ugrás)',keys_enabled).pack(anchor='w',pady=3);check(controls,'Automatikus bedobás (F8 mód)',autocast).pack(anchor='w',pady=3);sr=frame(controls);sr.pack(fill='x',pady=(5,2));label(sr,'SHAKE mód:',10,SUB).pack(side='left');ttk.Combobox(sr,textvariable=shake_method,values=['UI Navigation (Enter)','Egér (régi mód)'],state='readonly',width=23).pack(side='left',padx=8);label(controls,'Roblox Settings: UI Navigation Toggle = On. Enter csak kék körvonalnál.',9,TEAL,wraplength=650,justify='left').pack(anchor='w',pady=(0,4));rr=frame(controls);rr.pack(fill='x',pady=12);label(rr,'Monitor:',10,SUB).pack(side='left');ttk.Combobox(rr,textvariable=monitor_var,values=['Auto']+list(map(str,range(1,len(monitors)))),width=6,state='readonly').pack(side='left',padx=8);label(rr,'Bedobás (mp):',10,SUB).pack(side='left',padx=(14,4));ttk.Spinbox(rr,from_=.15,to=3.,increment=.05,textvariable=duration,width=7).pack(side='left');wr=frame(controls);wr.pack(fill='x',pady=(0,6));label(wr,'Roblox ablak:',10,SUB).pack(side='left');window_box=ttk.Combobox(wr,textvariable=window_var,values=['Automatikus Roblox-keresés'],state='readonly',width=38);window_box.pack(side='left',fill='x',expand=True,padx=8);button(wr,'Frissítés',lambda:refresh_windows()).pack(side='right');label(controls,'',10,TEAL,textvariable=window_status,wraplength=650,justify='left').pack(anchor='w',pady=(2,6));label(controls,'A Roblox legyen maximalizálva, 16:9 képarányban. Az Auto monitor a Roblox ablakához igazodik. Először teszteld a felismerést egérmozgás nélkül.',10,WARN,wraplength=650,justify='left').pack(anchor='w',pady=(3,10))
-    ai=card(settings,'Helyi AI (opcionális)');ai.pack(fill='x',pady=12);label(ai,'Ollama modell neve',10,SUB).pack(anchor='w',padx=18);tk.Entry(ai,textvariable=ollama_model,bg=PANEL2,fg=TEXT,insertbackground=TEAL,relief='flat',font=('Segoe UI',11)).pack(fill='x',padx=18,pady=8,ipady=8);label(ai,'Csak a helyi gépen futó Ollama szolgáltatást használja. Az offline értelmezéshez nem kell modell vagy internet.',10,SUB,wraplength=620,justify='left').pack(anchor='w',padx=18,pady=(0,16))
-    if demo:label(settings,'Bemutató mód: a rendszer nem küld egér- vagy billentyűparancsokat.',10,WARN,BG).pack(anchor='w',pady=5)
+    settings=pages['settings'];sbox=card(settings,'Játékvezérlés');controls=frame(sbox);controls.pack(fill='x',padx=18,pady=(0,10));check(controls,'Automatikus horgászat (egér + SHAKE Enter)',enabled).pack(anchor='w',pady=3);check(controls,'Automatikus billentyűvezérlés (WASD és ugrás)',keys_enabled).pack(anchor='w',pady=3);check(controls,'Automatikus bedobás (F8 mód)',autocast).pack(anchor='w',pady=3);sr=frame(controls);sr.pack(fill='x',pady=(5,2));label(sr,'SHAKE mód:',10,SUB).pack(side='left');ttk.Combobox(sr,textvariable=shake_method,values=['UI Navigation (Enter)','Egér (régi mód)'],state='readonly',width=23).pack(side='left',padx=8);label(controls,'Roblox Settings: UI Navigation Toggle = On. Enter csak kék körvonalnál.',9,TEAL,wraplength=650,justify='left').pack(anchor='w',pady=(0,4));rr=frame(controls);rr.pack(fill='x',pady=12);label(rr,'Monitor:',10,SUB).pack(side='left');ttk.Combobox(rr,textvariable=monitor_var,values=['Auto']+list(map(str,range(1,len(monitors)))),width=6,state='readonly').pack(side='left',padx=8);label(rr,'Bedobás (mp):',10,SUB).pack(side='left',padx=(14,4));ttk.Spinbox(rr,from_=.15,to=3.,increment=.05,textvariable=duration,width=7).pack(side='left');wr=frame(controls);wr.pack(fill='x',pady=(0,6));label(wr,'Roblox ablak:',10,SUB).pack(side='left');window_box=ttk.Combobox(wr,textvariable=window_var,values=['Automatikus Roblox-keresés'],state='readonly',width=38);window_box.pack(side='left',fill='x',expand=True,padx=8);button(wr,'Frissítés',lambda:refresh_windows()).pack(side='right');label(controls,'',10,TEAL,textvariable=window_status,wraplength=650,justify='left').pack(anchor='w',pady=(2,6));label(controls,'A Roblox legyen maximalizálva, 16:9 képarányban. Az Auto monitor a Roblox ablakához igazodik. Először teszteld a felismerést egérmozgás nélkül.',10,WARN,wraplength=650,justify='left').pack(anchor='w',pady=(3,10))
+    ai=card(settings,'Helyi AI (opcionális)');label(ai,'Ollama modell neve',10,SUB).pack(anchor='w',padx=18);tk.Entry(ai,textvariable=ollama_model,bg=PANEL2,fg=TEXT,insertbackground=TEAL,relief='flat',font=('Segoe UI',11)).pack(fill='x',padx=18,pady=8,ipady=8);label(ai,'Csak a helyi gépen futó Ollama szolgáltatást használja. Az offline értelmezéshez nem kell modell vagy internet.',10,SUB,wraplength=620,justify='left').pack(anchor='w',padx=18,pady=(0,16))
+    appearance=card(settings,'Megjelenés és háttér');appearance.pack(fill='x',pady=(0,8))
+    check(appearance,'Animált háttér',animation).pack(anchor='w',padx=14)
+    check(appearance,'START után háttérbe',hide_after_start).pack(anchor='w',padx=14)
+    check(appearance,'Az X gomb háttérbe helyezi az appot',hide_on_close).pack(anchor='w',padx=14,pady=(0,10))
+    if demo:label(settings,'Bemutató mód: nincs játékvezérlés.',10,WARN,BG).pack(anchor='w',pady=3)
     update_card=card(settings,'Program- és botadat-frissítések');update_card.pack(fill='x',pady=8)
     check(update_card,'Új programverzió automatikus keresése',update_auto).pack(anchor='w',padx=14)
     check(update_card,'Wiki botadatbázis napi frissítése',catalog_auto).pack(anchor='w',padx=14)
@@ -331,6 +359,17 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     check_update_button=button(ub,'Frissítés keresése',lambda:start_update('check'));check_update_button.pack(side='left')
     download_button=button(ub,'Telepítő letöltése',lambda:start_update('download'));download_button.pack(side='left',padx=6);download_button.configure(state='disabled')
     folder_button=button(ub,'Letöltések mappája',lambda:open_update_folder());folder_button.pack(side='left',padx=6);folder_button.configure(state='disabled')
+    advanced=tk.BooleanVar(value=False)
+    adv_toggle=check(settings,'Haladó beállítások megjelenítése',advanced);adv_toggle.configure(bg=BG,activebackground=BG);adv_toggle.pack(anchor='w',pady=6)
+    tools_card=card(settings,'További eszközök')
+    for title,dest in [('Fogások','learning'),('Taktikakereső','research'),('Adatkezelés / közösség','data'),('Napló','logs')]:
+        button(tools_card,title,lambda dest=dest:show(dest)).pack(anchor='w',padx=18,pady=3)
+    button(tools_card,'Felismerési próba (vezérlés nélkül)',lambda:calibrate()).pack(anchor='w',padx=18,pady=(3,12))
+    def toggle_advanced(*_):
+        for item in (sbox,ai,tools_card):
+            if advanced.get():item.pack(fill='x',pady=6)
+            else:item.pack_forget()
+    advanced.trace_add('write',toggle_advanced)
     # Logs page
     lbox=card(pages['logs'],'Események');lbox.pack(fill='both',expand=True);log_view=tk.Text(lbox,bg=PANEL2,fg=TEXT,relief='flat',state='disabled',wrap='word',font=('Consolas',10),padx=10,pady=10);log_view.pack(fill='both',expand=True,padx=18,pady=(4,16))
     from pathlib import Path
@@ -476,6 +515,13 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
             try:profile_file.parent.mkdir(parents=True,exist_ok=True);profile_file.write_text(coach.profile,encoding='utf-8')
             except OSError as e:log('Profilmentés: '+str(e))
         log('Neurális profil: '+coach.profile);refresh_neural()
+    def profile_ready():
+        desired=rod_profile.get().strip()[:70] or 'Alapértelmezett'
+        if desired.casefold()!=coach.profile.casefold():switch_profile()
+        if desired.casefold()!=coach.profile.casefold():
+            description.set('A botprofil még nem tölthető be. Várd meg a tanítást, majd próbáld újra.')
+            return False
+        return True
     def force_training():
         if not coach.request_training(force=True):coach.status='Több jó minőségű minta szükséges (vagy már fut a tanítás).'
         refresh_neural()
@@ -670,6 +716,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         nonlocal activity,io,control,armed,pending_io
         gate.cancel();pending_io=None;update_start_buttons()
         if activity!='IDLE':stop('F8 — szünet.');return
+        if not profile_ready():return
         version=watch.generation
         io,hold=create_io(preferred=target)
         watch.io=io
@@ -681,6 +728,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         if activity=='OBSERVE':stop('F6 — megfigyelés vége.');return
         if activity!='IDLE':return
         gate.cancel();pending_io=None
+        if not profile_ready():return
         if demo:status.set('Bemutató mód');description.set('Megfigyeléshez valódi Roblox ablak kell.');update_start_buttons();return
         version=watch.generation
         io,hold=create_io(preferred=target,observe=True)
@@ -700,6 +748,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
         pending_generation=watch.generation if not gate.pending else pending_generation
         if activity!='IDLE' or gate.pending or (not demo and watch.block):return
         if kind=='prompt' and not armed:plan_state.set('Előbb készíts és hagyj jóvá egy tervet.');return
+        if kind in ('fish','observe') and not profile_ready():return
         try:pending_io,_=create_io(for_countdown=True,observe=kind=='observe')
         except Exception as e:stop(str(e));return
         if gate.arm(kind,time.monotonic()):
@@ -914,7 +963,7 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
 
     def wrap_rows(parent):
         children=parent.winfo_children()
-        if len(children)>=3 and all(isinstance(b,tk.Button) and b.winfo_manager()=='pack' for b in children):
+        if parent is not main_actions and len(children)>=3 and all(isinstance(b,tk.Button) and b.winfo_manager()=='pack' for b in children):
             for b in children:b.pack_forget()
             for i,b in enumerate(children):b.grid(row=i//2,column=i%2,padx=3,pady=3,sticky='w')
         else:
@@ -923,6 +972,38 @@ def dashboard(args,model,Controller,WindowsInput,instance=None):
     if mac:
         root.createcommand('tk::mac::Quit',close)
         if not demo:description.set('Mac · A START előtt engedélyezd a képernyőfelvételt és a bevitel figyelését. Leállítás: Fn + F9.')
-    if getattr(args,'ui_test',False):
-        root.update_idletasks();root.destroy();return
+    if getattr(args,'ui_test',False) or getattr(args,'tutorial_frames',None):
+        assert demo and set(nav_buttons)=={'dashboard','neural','prompt','settings'}
+        show('dashboard');root.update_idletasks();root.update()
+        assert profile_entry.winfo_viewable() and start_button.winfo_viewable()
+        rod_profile.set('Black Fairy Rod');assert profile_ready() and coach.profile=='Black Fairy Rod'
+        refresh_neural();refresh_learning();update_start_buttons()
+        snapshots=getattr(args,'tutorial_frames',None)
+        if snapshots:
+            from PIL import ImageGrab
+            snapshots.mkdir(parents=True,exist_ok=True)
+            root.geometry(f'{min(1080,root.winfo_screenwidth()-20)}x{min(790,root.winfo_screenheight()-40)}+8+8')
+            root.attributes('-topmost',True);root.lift()
+            def capture(name):
+                root.update_idletasks();root.update()
+                x,y=root.winfo_rootx(),root.winfo_rooty();w,h=root.winfo_width(),root.winfo_height()
+                im=ImageGrab.grab(bbox=(x,y,x+w,y+h)).convert('RGB')
+                # Verify the capture contains the application's actual palette, not a blank desktop.
+                if len(im.getcolors(w*h) or [])<12 or sum(n for n,c in (im.getcolors(w*h) or []) if c in ((11,16,32),(17,26,43),(83,230,198)))<w*h*.15:raise RuntimeError('A bemutatóablak nem látható a képernyőképen.')
+                im.save(snapshots/(name+'.png'))
+            refresh_windows();animate();capture('01_start')
+            enabled.set(True);request_start('fish');capture('02_countdown');stop('Bemutató: leállítva.');enabled.set(False);plan_state.set('Adj meg egy utasítást.')
+        show('neural');root.update_idletasks();assert teach_button.winfo_viewable()
+        if snapshots:capture('03_ai')
+        ai_advanced.set(True);root.update_idletasks();assert tuning.winfo_viewable();ai_advanced.set(False)
+        show('prompt');root.update_idletasks();assert prompt.winfo_viewable()
+        if snapshots:capture('04_prompt')
+        show('settings');root.update_idletasks();assert not sbox.winfo_viewable()
+        if snapshots:capture('05_settings')
+        advanced.set(True);root.update_idletasks();assert sbox.winfo_viewable() and tools_card.winfo_viewable()
+        if snapshots:
+            viewport.yview_moveto(1);capture('06_advanced')
+        for page in ('learning','research','data','logs'):
+            show(page);root.update_idletasks();assert pages[page].winfo_viewable()
+        root.destroy();return
     root.protocol('WM_DELETE_WINDOW',window_close);show('dashboard');refresh_learning();refresh_neural();refresh_history();select_source();render_report(research_service.history.reports[-1]) if research_service.history.reports else None;update_start_buttons();log(f'Fisch AI {VERSION} elindult.');log(f'{learner.repaired} korábbi, nem igazolható automatikus siker jutalma törölve; biztonsági másolat készült.') if learner.repaired else None;root.after(80,refresh_windows);root.after(50,animate);root.after(16,tick);root.mainloop()

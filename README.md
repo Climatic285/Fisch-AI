@@ -1,7 +1,7 @@
 <p align="center"><a href="#magyar"><strong>Magyar</strong></a> &nbsp;·&nbsp; <a href="#english"><strong>English</strong></a> &nbsp;·&nbsp; <a href="#русский"><strong>Русский</strong></a></p>
 
 <p align="center"><img src="docs/fisch.svg" width="72" alt="Fisch AI"></p>
-<h1 align="center">Fisch AI Control Center v1.4.0 Beta</h1>
+<h1 align="center">Fisch AI Control Center v1.5.0 Beta</h1>
 <p align="center">
   <a href="https://github.com/Climatic285/Fisch-AI/releases"><strong>↓ Downloads / Releases</strong></a>
   &nbsp;·&nbsp; <a href="https://github.com/Climatic285/Fisch-AI/archive/refs/heads/main.zip">Python source</a>
@@ -39,7 +39,13 @@ A Windows EXE közvetlenül letölthető, nem kell ZIP-et kibontani vagy Pythont
 
 A [build futás](https://github.com/Climatic285/Fisch-AI/actions/runs/53074642283) mindhárom platformon 183 tesztet sikeresen végrehajtott. Ezek nem jelentenek garantált, hibamentes működést az élő játékban.
 
-### Újdonságok az 1.4.0-ban
+### Újdonságok az 1.5.0-ban
+
+- Négy fő fül: **Horgászat, AI, Prompt, Beállítások**. A gyakori műveletek rögtön elérhetők, a haladó lehetőségek összecsukhatók.
+- Egyszerű botválasztás és START / STOP / Tanulj tőlem közvetlenül a kezdőlapon.
+- Magyar feliratos oktatóvideó készül a demófelületről a GitHub build során.
+
+### Az 1.4.0-ban bevezetett funkciók
 
 - **222 botnév**, 183 statisztikás tétel a [Fisch Wiki listájából](https://fisch.wiki/wiki/fishing-rods/) és a [Black Fairy Rod adatlapjáról](https://fisch.wiki/wiki/black-fairy-rod/). Forrásellenőrzés: 2027-01-01. A lista nem garantáltan teljes; a még ismeretlen bothoz egyedi profil adható meg.
 - Többféle színű, geometriailag megfelelő horgászcsík felismerése független képi megerősítéssel. A különleges botképességek (például Soul Judgement) automatikus aktiválása még nem igazolt.
@@ -49,8 +55,8 @@ A [build futás](https://github.com/Climatic285/Fisch-AI/actions/runs/5307464228
 ### Első indítás
 
 1. Windows: a letöltött EXE telepítőt futtasd, külön Python nem szükséges. Mac: a chiphez illő DMG-ből vagy alkalmazás-ZIP-ből másold az appot az Applications mappába. [Mac útmutató](MAC.md).
-2. A Beállítások oldalon válaszd ki a Roblox-ablakot. A felismerési próbához az egér- és billentyűvezérlést hagyd kikapcsolva.
-3. Az adatkezelési oldalon válaszd a Kalibráció gombot, válts át a Robloxra, és horgássz kézzel. Nyomj F9-et, majd olvasd el a Naplót.
+2. A Horgászat fülön válaszd ki a botot. A Beállítások → Haladó beállítások alatt ellenőrizheted a Roblox-ablakot; a felismerési próbához az automatikát hagyd kikapcsolva.
+3. A Beállítások → Haladó beállítások → Felismerési próba gombbal indíts próbát, válts át a Robloxra, és horgássz kézzel. Nyomj F9-et, majd olvasd el a Naplót.
 
 ![SHAKE és REEL szemléltetése](docs/reel.svg)
 

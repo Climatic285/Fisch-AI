@@ -1,3 +1,11 @@
+# 1.5.0 Beta
+
+- Négy áttekinthető fül: Horgászat, AI, Prompt, Beállítások.
+- A botválasztó, START, STOP és Tanulj tőlem az első oldalon; az egyedi botprofil indítás előtt automatikusan betöltődik.
+- A részletes AI-műveletek és az egyéb eszközök a haladó nézetben maradtak elérhetők.
+- Magyar feliratos oktatóvideó az alkalmazás valódi bemutató módjáról, játékvezérlés nélkül.
+- Az automatika és a közösségi adatmegosztás továbbra is külön engedélyt igényel.
+
 # 1.4.0 Beta
 
 - Színfüggetlen geometriai REEL-jelölt felismerése többféle vezérlőcsíkhoz. Új színes csíkhoz a független horgászati felirat, a jelölő és a haladássáv szükséges; a korábbi megerősítési szabályok maradnak.

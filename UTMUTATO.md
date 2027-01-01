@@ -1,11 +1,18 @@
-# Fisch AI 1.4.0 Beta • Gyors útmutató
+# Fisch AI 1.5.0 Beta • Gyors útmutató
 
 A Windows x64 telepítő és a chiphez illő Mac alkalmazás a [kiadások](https://github.com/Climatic285/Fisch-AI/releases) oldalán található. A helyi összeállításról a [Windows útmutató](BUILD.md) és a [Mac útmutató](MAC.md) szól. A korábbi példányt ne futtasd párhuzamosan. A mentések első megnyitása előtt zárt alkalmazás mellett másold külön helyre a teljes adatkönyvtárat: Windows: `%LOCALAPPDATA%\FischAI`; Mac: `~/Library/Application Support/FischAI`. A régi verzió nem feltétlenül érti az új NPZ-formátumot.
 
+## Négy fő fül
+
+- **Horgászat:** válaszd ki a botot, START, STOP, Tanulj tőlem.
+- **AI:** kézi megfigyelés, modellállapot, fogási eredmények és haladó tanítás.
+- **Prompt:** utasítás, előnézet, jóváhagyás, indítás.
+- **Beállítások:** háttér, frissítések, haladó játékvezérlés, további eszközök.
+
 ## Első próba
 
-1. A Beállításokban hagyd kikapcsolva az automatikus horgászatot és a billentyűvezérlést. Válaszd ki az ablakot. A felismerő a kliens közepén lévő 16:9-es területet látja, ezért más képaránynál levághatja a széleket.
-2. Az adatkezelési oldalon válaszd a Kalibráció gombot. Az öt másodperces visszaszámlálás alatt válts a játékra. Horgássz kézzel. A próba kijelzi a felismerést, nem állítja át a játékot. A REEL melletti kérdőjel mérhetetlen haladást jelent.
+1. A Horgászat és Prompt füleken hagyd kikapcsolva az automatikus horgászatot és a billentyűvezérlést. A Beállítások → Haladó beállítások alatt válaszd ki az ablakot. A felismerő a kliens közepén lévő 16:9-es területet látja, ezért más képaránynál levághatja a széleket.
+2. A Beállítások → Haladó beállítások → Felismerési próba gombbal indíts próbát. Az öt másodperces visszaszámlálás alatt válts a játékra. Horgássz kézzel. A próba kijelzi a felismerést, nem állítja át a játékot. A REEL melletti kérdőjel mérhetetlen haladást jelent.
 3. F9 után nézd meg a Naplót. Fókuszvesztés, képkiesés vagy túl hosszú lenyomás esetén ellenőrizd a célablakot, csak utána indítsd újra. Az app elrejthető, a játék vezérléséhez a Robloxnak előtérben kell maradnia. Az X viselkedése beállítható. A Kilépés bezárja a programot.
 4. F6 indítja a kézi játék megfigyelését. F8 a beállított horgászati módot indítja, F7 az előnézetben jóváhagyott tervet. A STOP és F9 megszakítja a visszaszámlálást is. Az ablakváltás megszakíthatja a folyamatot. A próbát és a megfigyelést ne keverd össze az engedélyezett aktív vezérléssel.
 5. A kék keretes SHAKE használatához a játékban kapcsold be a UI Navigation Toggle beállítást. A program nem módosítja a Roblox beállításait. A közvetlen REEL is támogatott.
@@ -29,4 +36,4 @@ A fogások megosztása és a közös modell használata külön, alapból kikapc
 
 ## Program- és wiki-frissítések
 
-A Modelltanítás lapon a botlistából válassz, illetve ismeretlen bothoz gépelj egyedi nevet és nyomd meg a Betöltés gombot. A botstatisztikák tájékoztatók; különleges készséget a játékban még kézzel kell használni, ha nincs igazolt detektor. A Beállítások lapon kikapcsolható az automatikus GitHub- és wiki-ellenőrzés. Új kiadásnál a Telepítő letöltése ellenőrzi a csomag méretét és SHA-256 kivonatát. Nyisd meg a Letöltések mappáját, lépj ki a Fisch AI-ból, és futtasd az EXE-t vagy telepítsd a megfelelő Mac DMG/ZIP csomagot. Az unsigned telepítő és a GitHub-kivonat nem helyettesíti a kiadói aláírást. Frissítés előtt továbbra is készíts adatmentést.
+A Horgászat fülön a botlistából válassz, illetve ismeretlen bothoz gépelj egyedi nevet és nyomd meg a Betöltés gombot. A botstatisztikák tájékoztatók; különleges készséget a játékban még kézzel kell használni, ha nincs igazolt detektor. A Beállítások lapon kikapcsolható az automatikus GitHub- és wiki-ellenőrzés. Új kiadásnál a Telepítő letöltése ellenőrzi a csomag méretét és SHA-256 kivonatát. Nyisd meg a Letöltések mappáját, lépj ki a Fisch AI-ból, és futtasd az EXE-t vagy telepítsd a megfelelő Mac DMG/ZIP csomagot. Az unsigned telepítő és a GitHub-kivonat nem helyettesíti a kiadói aláírást. Frissítés előtt továbbra is készíts adatmentést.
